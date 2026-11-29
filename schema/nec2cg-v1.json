@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NEC2CG v1 — contrato observado provisional",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "savedAt",
+    "name",
+    "description",
+    "installationHeightM",
+    "geometryHeights",
+    "engine",
+    "angleConvention",
+    "groundModel",
+    "wireLoss",
+    "conductorMaterials",
+    "notes",
+    "fileName",
+    "sourceText",
+    "nativeOutput",
+    "cards",
+    "patternSeries",
+    "theoreticalCenterFrequencyMHz",
+    "referenceFrequencyMHz",
+    "impedanceReferenceOhm",
+    "frequencies",
+    "metrics",
+    "maximumGainAtReference",
+    "maximumDirectionAtReference",
+    "frontBack",
+    "pattern"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "savedAt": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "installationHeightM": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "geometryHeights": {
+      "type": "object"
+    },
+    "engine": {
+      "type": "object"
+    },
+    "angleConvention": {
+      "type": "object"
+    },
+    "groundModel": {
+      "type": "object"
+    },
+    "wireLoss": {
+      "type": "object"
+    },
+    "conductorMaterials": {
+      "type": "array"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "fileName": {
+      "type": "string"
+    },
+    "sourceText": {
+      "type": "string"
+    },
+    "nativeOutput": {
+      "type": "object"
+    },
+    "cards": {
+      "type": "object"
+    },
+    "patternSeries": {
+      "type": "object",
+      "required": [
+        "format",
+        "points",
+        "frequencies"
+      ],
+      "properties": {
+        "format": {
+          "const": "nec2c-pattern-series-v2"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "thetaDeg",
+              "phiDeg"
+            ],
+            "properties": {
+              "thetaDeg": {
+                "type": "number"
+              },
+              "phiDeg": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "frequencies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "frequencyMHz",
+              "gainDb"
+            ],
+            "properties": {
+              "frequencyMHz": {
+                "type": "number"
+              },
+              "gainDb": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "theoreticalCenterFrequencyMHz": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "referenceFrequencyMHz": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "impedanceReferenceOhm": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "frequencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "frequencyMHz",
+          "resistanceOhm",
+          "reactanceOhm"
+        ],
+        "properties": {
+          "frequencyMHz": {
+            "type": "number"
+          },
+          "resistanceOhm": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "reactanceOhm": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "metrics": {
+      "type": "array"
+    },
+    "maximumGainAtReference": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "maximumDirectionAtReference": {
+      "type": "object"
+    },
+    "frontBack": {
+      "type": "object"
+    },
+    "pattern": {
+      "type": "object"
+    }
+  }
+}
