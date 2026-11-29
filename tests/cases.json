@@ -1,0 +1,102 @@
+{
+ "savedAt": "2000-01-01T00:00:00.000Z",
+ "cases": [
+  {
+   "id": "razor2p-dipolo_20m",
+   "engine": "razor2p",
+   "input": "fixtures/razor2p/dipolo_20m.out",
+   "deck": "fixtures/razor2p/dipolo_20m.nec",
+   "golden": true
+  },
+  {
+   "id": "razor2p-dipolo_suelo_real",
+   "engine": "razor2p",
+   "input": "fixtures/razor2p/dipolo_suelo_real.out",
+   "deck": "fixtures/razor2p/dipolo_suelo_real.nec",
+   "golden": true
+  },
+  {
+   "id": "razor2p-delta_loop_20m",
+   "engine": "razor2p",
+   "input": "fixtures/razor2p/delta_loop_20m.out",
+   "deck": "fixtures/razor2p/delta_loop_20m.nec",
+   "golden": true
+  },
+  {
+   "id": "razor2p-v_invertida_20m",
+   "engine": "razor2p",
+   "input": "fixtures/razor2p/v_invertida_20m.out",
+   "deck": "fixtures/razor2p/v_invertida_20m.nec",
+   "golden": true
+  },
+  {
+   "id": "razor2p-vertical_radiales_20m",
+   "engine": "razor2p",
+   "input": "fixtures/razor2p/vertical_radiales_20m.out",
+   "deck": "fixtures/razor2p/vertical_radiales_20m.nec",
+   "golden": true
+  },
+  {
+   "id": "razor2p-yagi_3_elementos_20m",
+   "engine": "razor2p",
+   "input": "fixtures/razor2p/yagi_3_elementos_20m.out",
+   "deck": "fixtures/razor2p/yagi_3_elementos_20m.nec",
+   "golden": true
+  },
+  {
+   "id": "razor2p-barrido_frecuencia",
+   "engine": "razor2p",
+   "input": "fixtures/razor2p/barrido_frecuencia.out",
+   "deck": "fixtures/razor2p/barrido_frecuencia.nec",
+   "golden": false
+  },
+  {
+   "id": "razor2p-barrido-ref-13.4",
+   "engine": "razor2p",
+   "input": "fixtures/razor2p/barrido_frecuencia.out",
+   "deck": "fixtures/razor2p/barrido_frecuencia.nec",
+   "reference": 13.4,
+   "z0": 75,
+   "golden": false
+  },
+  {
+   "id": "razor2p-dipolo-meta-ejecutor",
+   "engine": "razor2p",
+   "input": "fixtures/razor2p/dipolo_20m.out",
+   "deck": "fixtures/razor2p/dipolo_20m.nec",
+   "meta": "fixtures/synthetic/meta_ejemplo.json",
+   "golden": true
+  },
+  {
+   "id": "razor2p-dipolo-meta-discrepante",
+   "engine": "razor2p",
+   "input": "fixtures/razor2p/dipolo_20m.out",
+   "meta": "fixtures/synthetic/meta_discrepante.json",
+   "golden": true
+  },
+  {
+   "id": "nec2-sintetico-11-campos",
+   "engine": "nec2",
+   "input": "fixtures/synthetic/nec2_sintetico.out",
+   "golden": true
+  },
+  {
+   "id": "mininec-sintetico",
+   "engine": "mininec",
+   "input": "fixtures/synthetic/mininec_sintetico.txt",
+   "golden": true
+  },
+  {
+   "id": "error-motor-rechazo",
+   "engine": "razor2p",
+   "input": "fixtures/synthetic/error_motor.out",
+   "expectError": "El motor rechazó el deck"
+  },
+  {
+   "id": "error-dos-fuentes",
+   "engine": "nec2",
+   "input": "fixtures/synthetic/dos_fuentes.out",
+   "expectError": "Más de una fuente"
+  }
+ ]
+}

@@ -3,12 +3,26 @@ on: [push, pull_request]
 jobs:
   tests:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    env:
+      REQUIRE_NODE: "1"   # la equivalencia Python <-> JS es obligatoria
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m unittest discover -s tests -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Pruebas Python (incluye equivalencia con JavaScript)
+        run: python -m unittest discover -s tests -v
+      - name: Pruebas JavaScript
+        run: node --test tests/js/converter.test.mjs
+      - name: Los golden coinciden con la implementación de referencia
+        if: runner.os == 'Linux'
+        run: |
+          python tools/make_golden.py
+          git diff --exit-code -- tests/golden
