@@ -38,3 +38,34 @@ export function deckCards(source) {
   });
   return { FR, GN: gnRaw.map(normalize), GE, RP, LD, ground };
 }
+
+// Deck de MININEC (sintaxis por palabras: FREQ, SWEEP, GROUND, THETA, PHI) → tarjetas equivalentes en formato NEC.
+// Solo sirve para que NEC2CG pueda comparar el resultado con los de NEC (exige FR, GN y RP idénticos): los parámetros
+// (frecuencias, εr/σ, malla angular) son los del deck, pero el modelo de suelo de MININEC no es el de NEC. Devuelve null
+// si el texto no es un deck de MININEC.
+export function mininecDeckCards(source) {
+  const lines = String(source || "").split(/\r?\n/).map((l) => l.replace(/#.*/, "").trim()).filter(Boolean);
+  const find = (w) => lines.map(tokens).find((t) => t[0].toUpperCase() === w);
+  const freq = find("FREQ");
+  if (!freq || freq.length < 2 || num(freq[1]) === null) return null;
+  const sweep = find("SWEEP"), ground = find("GROUND"), theta = find("THETA"), phi = find("PHI");
+  const n = sweep && num(sweep[2]) !== null ? sweep[2] : "1";
+  const step = sweep && num(sweep[1]) !== null ? sweep[1] : "0";
+  const frRaw = `FR 0 ${n} 0 0 ${freq[1]} ${step}`;
+  const FR = [{ raw: frRaw, values: values(frRaw) }];
+  let gnRaw;
+  if (!ground) gnRaw = "GN -1";
+  else if (ground.slice(1).every((t) => num(t) === 0)) gnRaw = "GN 1";
+  else gnRaw = `GN 2 0 0 0 ${ground[1]} ${ground[2]} 0 0`;
+  const ground2 = [{ raw: gnRaw, values: values(gnRaw) }];
+  const RP = [];
+  if (theta && phi && theta.length >= 4 && phi.length >= 4) {
+    const raw = `RP 0 ${theta[3]} ${phi[3]} 1000 ${theta[1]} ${phi[1]} ${theta[2]} ${phi[2]} 0 0`;
+    const nT = num(theta[3]), nP = num(phi[3]), t0 = num(theta[1]), dt = num(theta[2]), p0 = num(phi[1]), dp = num(phi[2]);
+    const supported = [nT, nP, t0, dt, p0, dp].every((x) => x !== null);
+    RP.push({ index: 0, raw, nTheta: nT, nPhi: nP, thetaStart: t0, thetaStop: supported ? t0 + dt * (nT - 1) : null, thetaStep: dt,
+      phiStart: p0, phiStop: supported ? p0 + dp * (nP - 1) : null, phiStep: dp, supported,
+      kind: supported && nT > 1 && nP > 1 ? "Patrón completo" : "Patrón parcial" });
+  }
+  return { FR, GN: [gnRaw], GE: [], RP, LD: [], ground: ground2 };
+}

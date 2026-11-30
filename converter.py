@@ -5,7 +5,7 @@ import json
 import math
 from pathlib import Path
 from converters import nec, mininec
-from converters.deck import deck_cards
+from converters.deck import deck_cards, mininec_deck_cards
 
 # clave -> (nombre en el JSON, analizador, formato nativo, lector de versión)
 ENGINES={"nec2":("nec2c",nec.parse,"nec2c .out",nec.listing_version),"momwire-nec2":("momwire",nec.parse,"nec2c .out",nec.listing_version),"razor2p":("momwire-razor2p",nec.parse,"NEC-5 .out",nec.listing_version),"bs2":("momwire-bs2",nec.parse,"NEC-5 .out",nec.listing_version),"mininec":("mininec",mininec.parse,"MININEC salida de texto",lambda text:None)}
@@ -57,7 +57,7 @@ def convert(text, engine, filename, reference=None, z0=50, saved_at=None, source
     ref=min(blocks,key=lambda b:abs(b["frequency"]-(center if reference is None else reference)))
     p=peak(ref)
     th=sorted({a for a,b in keys}); ph=sorted({b for a,b in keys})
-    dc=deck_cards(normalize_newlines(source_text))
+    dc=(mininec_deck_cards(normalize_newlines(source_text)) if engine=="mininec" else None) or deck_cards(normalize_newlines(source_text))
     rp=dict(index=0,raw=None,nTheta=len(th),nPhi=len(ph),thetaStart=min(th),thetaStop=max(th),thetaStep=th[1]-th[0] if len(th)>1 else None,phiStart=min(ph),phiStop=max(ph),phiStep=ph[1]-ph[0] if len(ph)>1 else None,supported=len(keys)==len(th)*len(ph),kind="Patrón extraído")
     return dict(schemaVersion=1,savedAt=saved_at if saved_at is not None else datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="milliseconds").replace("+00:00","Z"),name=Path(filename).stem,description="",installationHeightM=None,
         geometryHeights=dict(referencePlaneZ_M=None,minimumWireZ_M=None,maximumWireZ_M=None,feedpointZ_M=None,heightsAreAboveGroundPlane=None,referenceDefinition="No extraído"),

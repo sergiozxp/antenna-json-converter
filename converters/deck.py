@@ -62,3 +62,40 @@ def deck_cards(source):
             supported=supported,
             kind="Patrón completo" if supported and n_theta > 1 and n_phi > 1 else "Patrón parcial"))
     return dict(FR=fr, GN=[normalize(r) for r in gn_raw], GE=ge, RP=rp, LD=ld, ground=ground)
+
+
+def mininec_deck_cards(source):
+    """Deck de MININEC (FREQ, SWEEP, GROUND, THETA, PHI) -> tarjetas equivalentes en formato NEC (réplica de deck.mjs).
+    Solo para que NEC2CG pueda comparar con resultados NEC (exige FR, GN y RP idénticos); el modelo de suelo de MININEC
+    no es el de NEC. Devuelve None si el texto no es un deck de MININEC."""
+    lines=[re.sub(r"#.*","",l).strip() for l in str(source or "").splitlines()]
+    toks=[l.split() for l in lines if l]
+    def find(w):
+        for t in toks:
+            if t[0].upper()==w:
+                return t
+        return None
+    freq=find("FREQ")
+    if not freq or len(freq)<2 or num(freq[1]) is None:
+        return None
+    sweep,ground,theta,phi=find("SWEEP"),find("GROUND"),find("THETA"),find("PHI")
+    n=sweep[2] if sweep and len(sweep)>2 and num(sweep[2]) is not None else "1"
+    step=sweep[1] if sweep and len(sweep)>1 and num(sweep[1]) is not None else "0"
+    fr_raw="FR 0 %s 0 0 %s %s"%(n,freq[1],step)
+    fr=[dict(raw=fr_raw,values=_values(fr_raw))]
+    if not ground:
+        gn_raw="GN -1"
+    elif all(num(t)==0 for t in ground[1:]):
+        gn_raw="GN 1"
+    else:
+        gn_raw="GN 2 0 0 0 %s %s 0 0"%(ground[1],ground[2])
+    ground_cards=[dict(raw=gn_raw,values=_values(gn_raw))]
+    rp=[]
+    if theta and phi and len(theta)>=4 and len(phi)>=4:
+        raw="RP 0 %s %s 1000 %s %s %s %s 0 0"%(theta[3],phi[3],theta[1],phi[1],theta[2],phi[2])
+        n_t,n_p,t0,dt,p0,dp=num(theta[3]),num(phi[3]),num(theta[1]),num(theta[2]),num(phi[1]),num(phi[2])
+        supported=all(x is not None for x in (n_t,n_p,t0,dt,p0,dp))
+        rp.append(dict(index=0,raw=raw,nTheta=n_t,nPhi=n_p,thetaStart=t0,thetaStop=t0+dt*(n_t-1) if supported else None,thetaStep=dt,
+            phiStart=p0,phiStop=p0+dp*(n_p-1) if supported else None,phiStep=dp,supported=supported,
+            kind="Patrón completo" if supported and n_t>1 and n_p>1 else "Patrón parcial"))
+    return dict(FR=fr,GN=[gn_raw],GE=[],RP=rp,LD=[],ground=ground_cards)

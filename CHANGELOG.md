@@ -18,3 +18,6 @@
 ## 0.1.0
 - Estructura modular y CLI experimental.
 - Adaptadores iniciales NEC y MININEC; pruebas sintéticas.
+
+## MININEC: tarjetas FR/GN/RP derivadas del deck
+- Si el deck de MININEC (FREQ, SWEEP, GROUND, THETA, PHI) se entrega como `sourceText`, el JSON incluye `cards.FR`, `cards.GN` y `cards.RP` equivalentes a las de NEC (`FR 0 n 0 0 f0 paso`, `GN 2 0 0 0 εr σ 0 0`, `RP 0 nθ nφ 1000 θ0 φ0 Δθ Δφ 0 0`), para que NEC2CG pueda compararlo con resultados NEC (exige FR, GN y RP idénticos). Los parámetros son los del deck; el modelo de suelo de MININEC no es el de NEC.

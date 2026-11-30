@@ -2,7 +2,7 @@
 // Port exacto de converter.py (implementación de referencia).
 import * as nec from "./nec.mjs";
 import * as mininec from "./mininec.mjs";
-import { deckCards } from "./deck.mjs";
+import { deckCards, mininecDeckCards } from "./deck.mjs";
 
 // clave -> [nombre en el JSON, analizador, formato nativo, lector de versión]
 export const ENGINES = {
@@ -87,7 +87,8 @@ export function convert(text, engine, filename, options = {}) {
   const p = peak(ref);
   const th = sortNum(uniq(points.map((q) => q.thetaDeg)));
   const ph = sortNum(uniq(points.map((q) => q.phiDeg)));
-  const dc = deckCards(sourceText.replace(/\r\n/g, "\n").replace(/\r/g, "\n"));
+  const srcN = sourceText.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  const dc = (engine === "mininec" && mininecDeckCards(srcN)) || deckCards(srcN);
   const rp = {
     index: 0, raw: null, nTheta: th.length, nPhi: ph.length,
     thetaStart: Math.min(...th), thetaStop: Math.max(...th), thetaStep: th.length > 1 ? th[1] - th[0] : null,

@@ -6,7 +6,7 @@
   "private": true,
   "main": "src/converter.mjs",
   "scripts": {
-    "test": "node --test ../tests/js/converter.test.mjs"
+    "test": "node --test ../tests/js/"
   },
   "license": "UNLICENSED"
 }
