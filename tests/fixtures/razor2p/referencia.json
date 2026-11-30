@@ -1,0 +1,109 @@
+{
+  "descripcion": "Valores medidos con momwire-nec5-razor2p-standalone-avx2-ucrt64 0.99.0 (release upstream v0.99.0) en un runner windows-latest de GitHub Actions. Sirven solo como prueba de regresion de este repositorio: NO son valores certificados ni de otro motor.",
+  "upstream_tag": "v0.99.0",
+  "decks": {
+    "barrido_frecuencia.nec": {
+      "impedancias_ohm": [
+        [
+          51.088,
+          -160.43
+        ],
+        [
+          53.38,
+          -139.84
+        ],
+        [
+          55.767,
+          -119.36
+        ],
+        [
+          58.253,
+          -98.988
+        ],
+        [
+          60.844,
+          -78.691
+        ],
+        [
+          63.544,
+          -58.452
+        ],
+        [
+          66.361,
+          -38.254
+        ],
+        [
+          69.3,
+          -18.078
+        ],
+        [
+          72.367,
+          2.0964
+        ],
+        [
+          75.569,
+          22.286
+        ],
+        [
+          78.915,
+          42.511
+        ]
+      ],
+      "ganancia_pico_dbi": 2.17
+    },
+    "delta_loop_20m.nec": {
+      "impedancias_ohm": [
+        [
+          96.78,
+          -120.12
+        ]
+      ],
+      "ganancia_pico_dbi": 7.68
+    },
+    "dipolo_20m.nec": {
+      "impedancias_ohm": [
+        [
+          66.361,
+          -38.254
+        ]
+      ],
+      "ganancia_pico_dbi": 2.12
+    },
+    "dipolo_suelo_real.nec": {
+      "impedancias_ohm": [
+        [
+          65.409,
+          -48.133
+        ]
+      ],
+      "ganancia_pico_dbi": 7.08
+    },
+    "v_invertida_20m.nec": {
+      "impedancias_ohm": [
+        [
+          49.533,
+          -27.793
+        ]
+      ],
+      "ganancia_pico_dbi": 7.21
+    },
+    "vertical_radiales_20m.nec": {
+      "impedancias_ohm": [
+        [
+          24.6,
+          -24.639
+        ]
+      ],
+      "ganancia_pico_dbi": 0.39
+    },
+    "yagi_3_elementos_20m.nec": {
+      "impedancias_ohm": [
+        [
+          34.871,
+          -15.087
+        ]
+      ],
+      "ganancia_pico_dbi": 8.06
+    }
+  }
+}

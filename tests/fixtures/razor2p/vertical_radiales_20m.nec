@@ -1,0 +1,14 @@
+CM Vertical de cuarto de onda para 20 m con 4 radiales elevados a 2 m, suelo real, 14,2 MHz
+CM Hilo 1 = vertical (10 segmentos); fuente en su nodo 1, un segmento sobre la union; hilos 2 a 5 = radiales
+CE
+GW 1 10 0 0 2 0 0 7.1 0.002
+GW 2 10 0 0 2 5.3 0 2 0.002
+GW 3 10 0 0 2 -5.3 0 2 0.002
+GW 4 10 0 0 2 0 5.3 2 0.002
+GW 5 10 0 0 2 0 -5.3 2 0.002
+GE 0
+GN 2 0 0 0 13 0.005
+EX 0 1 1 0 1 0
+FR 0 1 0 0 14.2 0
+RP 0 10 37 1000 0 0 10 10
+EN

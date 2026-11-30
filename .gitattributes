@@ -1,0 +1,3 @@
+# Los listados reales llevan CRLF: se conservan byte a byte en todos los sistemas.
+tests/fixtures/** -text
+tests/golden/** text eol=lf

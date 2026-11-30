@@ -1,0 +1,12 @@
+CM Delta loop de onda completa para 20 m, lado de 7,18 m, base a 10 m, vertice arriba, suelo real
+CM Plano vertical XZ. Hilo 1 = base (fuente en su nodo central 10); hilos 2 y 3 = lados inclinados
+CE
+GW 1 20 -3.59 0 10 3.59 0 10 0.001
+GW 2 20 3.59 0 10 0 0 16.218 0.001
+GW 3 20 0 0 16.218 -3.59 0 10 0.001
+GE 0
+GN 2 0 0 0 13 0.005
+EX 0 1 10 0 1 0
+FR 0 1 0 0 14.2 0
+RP 0 10 37 1000 0 0 10 10
+EN

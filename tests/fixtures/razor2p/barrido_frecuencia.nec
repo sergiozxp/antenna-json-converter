@@ -1,0 +1,10 @@
+CM Dipolo horizontal de 10 m, espacio libre, barrido de 13 a 15 MHz (11 puntos)
+CM 40 segmentos (numero par): la fuente cae en el nodo central 20
+CE
+GW 1 40 -5 0 0 5 0 0 0.001
+GE 0
+GN -1
+EX 0 1 20 0 1 0
+FR 0 11 0 0 13 0.2
+RP 0 19 37 1000 0 0 10 10
+EN

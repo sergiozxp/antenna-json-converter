@@ -2,7 +2,9 @@
 
 Conversor modular de resultados electromagnéticos al formato JSON de [NEC2CG](https://nec2cg.charlygolf.com/), para CharlyGolf Antenna Runner y otras aplicaciones.
 
-**Estado: 0.1.0 experimental, sin release.** El contrato observado en tres exportaciones NEC2CG tiene 26 campos principales, `schemaVersion: 1` y `patternSeries.format: nec2c-pattern-series-v2`. El [esquema provisional](schema/nec2cg-v1.json) no sustituye las pruebas de importación en NEC2CG.
+**Estado: 0.2.0 en desarrollo (rama `fix/nec5-y-javascript`), sin release.** El contrato observado en tres exportaciones NEC2CG tiene 26 campos principales, `schemaVersion: 1` y `patternSeries.format: nec2c-pattern-series-v2`. El [esquema provisional](schema/nec2cg-v1.json) no sustituye las pruebas de importación en NEC2CG.
+
+El repositorio contiene **una sola especificación de la conversión con dos implementaciones equivalentes**: Python (referencia, `converter.py` y `converters/`) y JavaScript (`js/`, la que usará NEC2CG en el navegador). Una prueba automática exige que ambas den exactamente el mismo JSON. No se duplica el código de conversión en otros repositorios.
 
 ## Uso inicial (Python 3)
 
@@ -10,17 +12,23 @@ Conversor modular de resultados electromagnéticos al formato JSON de [NEC2CG](h
 python converter.py --engine razor2p dipolo.out dipolo.json
 python converter.py --engine nec2 dipolo.out dipolo.json
 python converter.py --engine mininec native_output.txt dipolo.json
-python -m unittest discover -s tests -v
+python -m unittest discover -s tests -v          # Python + equivalencia con JS (necesita Node)
+node --test tests/js/converter.test.mjs          # solo JavaScript
+python tools/make_golden.py                      # regenera tests/golden (revisar el diff)
 ```
+
+Opciones nuevas: `--deck deck.nec` (se guarda como `sourceText`), `--meta meta.json` (versión y SHA-256 del motor informados por el ejecutor) y `--saved-at` (marca fija para pruebas). Uso en el navegador: ver [js/README.md](js/README.md).
 
 Opciones: `--reference 7.1` (MHz), `--z0 50` (ohmios). Por defecto se elige la frecuencia simulada más cercana al punto medio del barrido. Los motores se seleccionan explícitamente; no se detectan ni verifican sus versiones todavía.
 
 | Motor | Adaptador | Estado |
 |---|---|---|
-| NEC-2c / Momwire NEC-2 | converters/nec.py | Experimental |
-| Razor2P / BS2 NEC-5 | converters/nec.py | Experimental |
-| MININEC | converters/mininec.py | Experimental |
+| Razor2P / BS2 NEC-5 | converters/nec.py, js/src/nec.mjs | Probado con 7 listados reales de Razor2P 0.99.0 (BS2 comparte el formato, sin listado propio todavía) |
+| NEC-2c / Momwire NEC-2 | converters/nec.py, js/src/nec.mjs | Solo prueba sintética de la fila de 11 campos; falta un listado real de nec2c |
+| MININEC | converters/mininec.py, js/src/mininec.mjs | Experimental, solo prueba sintética |
 | openEMS | Pendiente | Sin implementar |
+
+Se extraen: frecuencia, impedancia, patrón (ganancia total, vertical y horizontal; −999,99 dB pasa a `null`), versión del motor, potencias, pérdidas y eficiencia, y la descripción del suelo. Siguen en `null`/vacío: tarjetas (`cards.FR/GN/GE/LD`), altura de instalación, materiales, polarización, frente/espalda. Ver [estado y limitaciones](docs/estado.md).
 
 ## Ampliación
 
@@ -28,7 +36,7 @@ Cada adaptador devuelve bloques por frecuencia con impedancia y puntos angulares
 
 ## Validación y distribución
 
-Las pruebas iniciales usan datos sintéticos. GitHub Actions está configurado para Linux y Windows. Antes de una release, recuperar el código existente de NEC2CG, probar salidas nativas reales y verificar importación, metadatos, convenciones y precisión. El EXE autónomo y API REST son objetivos posteriores. Ver [estado y limitaciones](docs/estado.md).
+Las pruebas usan listados reales de Razor2P (`tests/fixtures/razor2p`), archivos golden generados por la implementación de referencia y casos sintéticos para los formatos sin listado real. GitHub Actions ejecuta todo en Linux y Windows. Antes de una release falta importar los JSON generados en NEC2CG y probar los demás motores con listados reales. El EXE autónomo y la API REST ya no forman parte de este repositorio: el ejecutor vivirá en `sergiozxp/antenna-runner`.
 
 ## Referencias de implementación
 

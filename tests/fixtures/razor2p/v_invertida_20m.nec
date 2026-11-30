@@ -1,0 +1,11 @@
+CM Dipolo en V invertida para 20 m, apice a 12 m, angulo de apertura 120 grados, suelo real
+CM Cada brazo de 5,1 m (20 segmentos); la fuente esta en el nodo del apice (nodo 20 del hilo 1)
+CE
+GW 1 20 -4.416 0 9.45 0 0 12 0.001
+GW 2 20 0 0 12 4.416 0 9.45 0.001
+GE 0
+GN 2 0 0 0 13 0.005
+EX 0 1 20 0 1 0
+FR 0 1 0 0 14.2 0
+RP 0 10 37 1000 0 0 10 10
+EN

@@ -1,0 +1,10 @@
+CM Dipolo horizontal de 10 m a 10 m de altura, suelo real (Sommerfeld), 14,2 MHz
+CM 40 segmentos (numero par): la fuente cae en el nodo central 20
+CE
+GW 1 40 -5 0 10 5 0 10 0.001
+GE 0
+GN 2 0 0 0 13 0.005
+EX 0 1 20 0 1 0
+FR 0 1 0 0 14.2 0
+RP 0 10 37 1000 0 0 10 10
+EN

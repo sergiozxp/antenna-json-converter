@@ -1,0 +1,13 @@
+CM Yagi de 3 elementos para 20 m en espacio libre, modelo didactico sin optimizar
+CM Elementos a lo largo de X, botalon a lo largo de Y; 20 segmentos por elemento; fuente en el nodo 10 del excitado
+CM Tag 1 reflector (y=-4,2), tag 2 excitado (y=0), tag 3 director (y=+4,2)
+CE
+GW 1 20 -5.225 -4.2 0 5.225 -4.2 0 0.01
+GW 2 20 -4.96 0 0 4.96 0 0 0.01
+GW 3 20 -4.645 4.2 0 4.645 4.2 0 0.01
+GE 0
+GN -1
+EX 0 2 10 0 1 0
+FR 0 1 0 0 14.2 0
+RP 0 19 37 1000 0 0 10 10
+EN
