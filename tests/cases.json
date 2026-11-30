@@ -97,6 +97,13 @@
    "engine": "nec2",
    "input": "fixtures/synthetic/dos_fuentes.out",
    "expectError": "Más de una fuente"
+  },
+  {
+   "id": "razor2p-dipolo-deck-tarjetas-sintetico",
+   "engine": "razor2p",
+   "input": "fixtures/razor2p/dipolo_20m.out",
+   "deck": "fixtures/synthetic/deck_tarjetas.nec",
+   "golden": true
   }
  ]
 }

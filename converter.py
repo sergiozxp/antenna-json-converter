@@ -5,6 +5,7 @@ import json
 import math
 from pathlib import Path
 from converters import nec, mininec
+from converters.deck import deck_cards
 
 # clave -> (nombre en el JSON, analizador, formato nativo, lector de versión)
 ENGINES={"nec2":("nec2c",nec.parse,"nec2c .out",nec.listing_version),"momwire-nec2":("momwire",nec.parse,"nec2c .out",nec.listing_version),"razor2p":("momwire-razor2p",nec.parse,"NEC-5 .out",nec.listing_version),"bs2":("momwire-bs2",nec.parse,"NEC-5 .out",nec.listing_version),"mininec":("mininec",mininec.parse,"MININEC salida de texto",lambda text:None)}
@@ -56,20 +57,21 @@ def convert(text, engine, filename, reference=None, z0=50, saved_at=None, source
     ref=min(blocks,key=lambda b:abs(b["frequency"]-(center if reference is None else reference)))
     p=peak(ref)
     th=sorted({a for a,b in keys}); ph=sorted({b for a,b in keys})
+    dc=deck_cards(normalize_newlines(source_text))
     rp=dict(index=0,raw=None,nTheta=len(th),nPhi=len(ph),thetaStart=min(th),thetaStop=max(th),thetaStep=th[1]-th[0] if len(th)>1 else None,phiStart=min(ph),phiStop=max(ph),phiStep=ph[1]-ph[0] if len(ph)>1 else None,supported=len(keys)==len(th)*len(ph),kind="Patrón extraído")
     return dict(schemaVersion=1,savedAt=saved_at if saved_at is not None else datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="milliseconds").replace("+00:00","Z"),name=Path(filename).stem,description="",installationHeightM=None,
         geometryHeights=dict(referencePlaneZ_M=None,minimumWireZ_M=None,maximumWireZ_M=None,feedpointZ_M=None,heightsAreAboveGroundPlane=None,referenceDefinition="No extraído"),
         engine=dict(name=name,version=version,versionEvidence=version_evidence,numericPrecision="Precisión impresa por el motor",gainType="dBi",gainTypeNote="Ganancia total impresa"),
         angleConvention=dict(thetaZero="cenit (+Z)",thetaNinety="horizonte",phiZero="+X; convención NEC"),
-        groundModel=dict(cards=[],modelTypeCodes=[],description=blocks[0]["environment"]),wireLoss=dict(included=None,sigmaSPerM=None,source="No extraído"),conductorMaterials=[],notes="Conversión experimental; metadatos no extraídos quedan nulos."+version_note,fileName=filename,sourceText=normalize_newlines(source_text),nativeOutput=dict(format=fmt,fileName=filename,embedded=False,engineSelectedByUser=engine),
-        cards=dict(FR=[],GN=[],GE=[],RP=[rp],LD=[]),
+        groundModel=dict(cards=dc["ground"],modelTypeCodes=[c["values"][0] if c["values"] else None for c in dc["ground"]],description=blocks[0]["environment"]),wireLoss=dict(included=None,sigmaSPerM=None,source="No extraído"),conductorMaterials=[dict(cardType=c["values"][0] if c["values"] else None,conductivitySPerM=c["values"][4] if len(c["values"])>4 and c["values"][0]==5 else None,card=c) for c in dc["LD"]],notes="Conversión experimental; metadatos no extraídos quedan nulos."+version_note,fileName=filename,sourceText=normalize_newlines(source_text),nativeOutput=dict(format=fmt,fileName=filename,embedded=False,engineSelectedByUser=engine),
+        cards=dict(FR=dc["FR"],GN=dc["GN"],GE=dc["GE"],RP=dc["RP"] or [rp],LD=dc["LD"]),
         patternSeries=dict(format="nec2c-pattern-series-v2",points=points,frequencies=[dict(frequencyMHz=b["frequency"],gainDb=[p["gainDb"] for p in b["points"]]) for b in blocks]),
         theoreticalCenterFrequencyMHz=center,referenceFrequencyMHz=ref["frequency"],impedanceReferenceOhm=z0,
         frequencies=[dict(frequencyMHz=b["frequency"],resistanceOhm=b["impedance"][0],reactanceOhm=b["impedance"][1]) for b in blocks],
         metrics=[dict(frequencyMHz=b["frequency"],maximumGainDb=peak(b)["gainDb"] if peak(b) else None,efficiencyPercent=b.get("power",{}).get("efficiencyPercent"),inputPowerW=b.get("power",{}).get("inputPowerW"),radiatedPowerW=b.get("power",{}).get("radiatedPowerW"),structureLossW=b.get("power",{}).get("structureLossW"),networkLossW=b.get("power",{}).get("networkLossW")) for b in blocks],
         maximumGainAtReference=p["gainDb"] if p else None,maximumDirectionAtReference=dict(thetaDeg=p["thetaDeg"] if p else None,phiDeg=p["phiDeg"] if p else None,elevationDeg=90-p["thetaDeg"] if p else None,polarization=None),
         frontBack=dict(defined=False,frontAzimuthDeg=None,elevationDeg=None,valueDb=None),
-        pattern=dict(status="available",rpIndex=0,rp=rp,frequencyMHz=ref["frequency"],thetaDeg=th,phiDeg=ph,points=ref["points"]))
+        pattern=dict(status="available",rpIndex=0,rp=(dc["RP"][0] if dc["RP"] else rp),frequencyMHz=ref["frequency"],thetaDeg=th,phiDeg=ph,points=ref["points"]))
 
 def main():
     ap=argparse.ArgumentParser()

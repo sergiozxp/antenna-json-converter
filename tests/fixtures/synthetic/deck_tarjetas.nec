@@ -1,0 +1,12 @@
+CM Deck sintetico para pruebas de tarjetas (no corresponde a ningun listado)
+CE
+GW 1 11 0 0 0 0 0 10 0.001
+GE 1
+GN 2 0 0 0 13   0.005
+LD 5 1 0 0 5.8e7
+LD 4 1 5 5 10 0
+EX 0 1 6 0 1 0
+FR 0 3 0 0 7.0 0.1
+RP 0 10 37 1000 0 0 10 10
+RP 0 abc
+EN

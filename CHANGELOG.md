@@ -10,6 +10,9 @@
   si el ejecutor y el listado discrepan en la versión, se anota en `notes`.
 - Nuevo: implementación JavaScript (`js/`) idéntica a la de referencia en Python, para NEC2CG.
 - Nuevo: pruebas con 7 listados reales de Momwire 0.99.0, archivos golden y equivalencia Python <-> JS.
+- Nuevo: con el deck (`sourceText`) se rellenan `cards.FR/GN/GE/RP/LD`, `groundModel` y `conductorMaterials` con el mismo formato que NEC2CG
+  (réplica de `comparisonSourceInfo`). Antes quedaban vacíos y «Comparar antenas» no detectaba suelos ni barridos distintos.
+  Prueba con copias literales del validador y comparador de NEC2CG (`tests/fixtures/nec2cg`).
 - Los saltos de línea se separan solo por CR/LF (antes Python también separaba por \x0c, \x85…).
 
 ## 0.1.0

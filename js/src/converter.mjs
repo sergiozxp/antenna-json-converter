@@ -2,6 +2,7 @@
 // Port exacto de converter.py (implementación de referencia).
 import * as nec from "./nec.mjs";
 import * as mininec from "./mininec.mjs";
+import { deckCards } from "./deck.mjs";
 
 // clave -> [nombre en el JSON, analizador, formato nativo, lector de versión]
 export const ENGINES = {
@@ -86,6 +87,7 @@ export function convert(text, engine, filename, options = {}) {
   const p = peak(ref);
   const th = sortNum(uniq(points.map((q) => q.thetaDeg)));
   const ph = sortNum(uniq(points.map((q) => q.phiDeg)));
+  const dc = deckCards(sourceText.replace(/\r\n/g, "\n").replace(/\r/g, "\n"));
   const rp = {
     index: 0, raw: null, nTheta: th.length, nPhi: ph.length,
     thetaStart: Math.min(...th), thetaStop: Math.max(...th), thetaStep: th.length > 1 ? th[1] - th[0] : null,
@@ -104,14 +106,15 @@ export function convert(text, engine, filename, options = {}) {
     engine: { name, version, versionEvidence, numericPrecision: "Precisión impresa por el motor",
       gainType: "dBi", gainTypeNote: "Ganancia total impresa" },
     angleConvention: { thetaZero: "cenit (+Z)", thetaNinety: "horizonte", phiZero: "+X; convención NEC" },
-    groundModel: { cards: [], modelTypeCodes: [], description: blocks[0].environment },
+    groundModel: { cards: dc.ground, modelTypeCodes: dc.ground.map((c) => (c.values.length ? c.values[0] : null)), description: blocks[0].environment },
     wireLoss: { included: null, sigmaSPerM: null, source: "No extraído" },
-    conductorMaterials: [],
+    conductorMaterials: dc.LD.map((c) => ({ cardType: c.values.length ? c.values[0] : null,
+      conductivitySPerM: c.values.length > 4 && c.values[0] === 5 ? c.values[4] : null, card: c })),
     notes: "Conversión experimental; metadatos no extraídos quedan nulos." + versionNote,
     fileName: filename,
     sourceText: sourceText.replace(/\r\n/g, "\n").replace(/\r/g, "\n"),
     nativeOutput: { format: fmt, fileName: filename, embedded: false, engineSelectedByUser: engine },
-    cards: { FR: [], GN: [], GE: [], RP: [rp], LD: [] },
+    cards: { FR: dc.FR, GN: dc.GN, GE: dc.GE, RP: dc.RP.length ? dc.RP : [rp], LD: dc.LD },
     patternSeries: { format: "nec2c-pattern-series-v2", points,
       frequencies: blocks.map((b) => ({ frequencyMHz: b.frequency, gainDb: b.points.map((q) => q.gainDb) })) },
     theoreticalCenterFrequencyMHz: center,
@@ -129,6 +132,6 @@ export function convert(text, engine, filename, options = {}) {
     maximumDirectionAtReference: { thetaDeg: p ? p.thetaDeg : null, phiDeg: p ? p.phiDeg : null,
       elevationDeg: p ? 90 - p.thetaDeg : null, polarization: null },
     frontBack: { defined: false, frontAzimuthDeg: null, elevationDeg: null, valueDb: null },
-    pattern: { status: "available", rpIndex: 0, rp, frequencyMHz: ref.frequency, thetaDeg: th, phiDeg: ph, points: ref.points },
+    pattern: { status: "available", rpIndex: 0, rp: dc.RP.length ? dc.RP[0] : rp, frequencyMHz: ref.frequency, thetaDeg: th, phiDeg: ph, points: ref.points },
   };
 }
