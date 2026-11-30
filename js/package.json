@@ -6,7 +6,7 @@
   "private": true,
   "main": "src/converter.mjs",
   "scripts": {
-    "test": "node --test ../tests/js/"
+    "test": "node --test ../tests/js/converter.test.mjs ../tests/js/compat_nec2cg.test.mjs ../tests/js/mininec_cards.test.mjs"
   },
   "license": "UNLICENSED"
 }
