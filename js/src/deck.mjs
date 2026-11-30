@@ -58,6 +58,10 @@ export function mininecDeckCards(source) {
   else if (ground.slice(1).every((t) => num(t) === 0)) gnRaw = "GN 1";
   else gnRaw = `GN 2 0 0 0 ${ground[1]} ${ground[2]} 0 0`;
   const ground2 = [{ raw: gnRaw, values: values(gnRaw) }];
+  // CONDUCTIVITY σ (S/m): conductividad finita de los hilos → se informa como la tarjeta NEC equivalente (LD 5).
+  const cond = find("CONDUCTIVITY");
+  const LD = cond && cond.length >= 2 && num(cond[1]) !== null
+    ? [{ raw: `LD 5 0 0 0 ${cond[1]} 0 0`, values: values(`LD 5 0 0 0 ${cond[1]} 0 0`) }] : [];
   const RP = [];
   if (theta && phi && theta.length >= 4 && phi.length >= 4) {
     const raw = `RP 0 ${theta[3]} ${phi[3]} 1000 ${theta[1]} ${phi[1]} ${theta[2]} ${phi[2]} 0 0`;
@@ -67,5 +71,5 @@ export function mininecDeckCards(source) {
       phiStart: p0, phiStop: supported ? p0 + dp * (nP - 1) : null, phiStep: dp, supported,
       kind: supported && nT > 1 && nP > 1 ? "Patrón completo" : "Patrón parcial" });
   }
-  return { FR, GN: [gnRaw], GE: [], RP, LD: [], ground: ground2 };
+  return { FR, GN: [gnRaw], GE: [], RP, LD, ground: ground2 };
 }

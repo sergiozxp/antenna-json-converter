@@ -90,6 +90,11 @@ def mininec_deck_cards(source):
     else:
         gn_raw="GN 2 0 0 0 %s %s 0 0"%(ground[1],ground[2])
     ground_cards=[dict(raw=gn_raw,values=_values(gn_raw))]
+    cond=find("CONDUCTIVITY")
+    ld=[]
+    if cond and len(cond)>=2 and num(cond[1]) is not None:
+        ld_raw="LD 5 0 0 0 %s 0 0"%cond[1]
+        ld=[dict(raw=ld_raw,values=_values(ld_raw))]
     rp=[]
     if theta and phi and len(theta)>=4 and len(phi)>=4:
         raw="RP 0 %s %s 1000 %s %s %s %s 0 0"%(theta[3],phi[3],theta[1],phi[1],theta[2],phi[2])
@@ -98,4 +103,4 @@ def mininec_deck_cards(source):
         rp.append(dict(index=0,raw=raw,nTheta=n_t,nPhi=n_p,thetaStart=t0,thetaStop=t0+dt*(n_t-1) if supported else None,thetaStep=dt,
             phiStart=p0,phiStop=p0+dp*(n_p-1) if supported else None,phiStep=dp,supported=supported,
             kind="Patrón completo" if supported and n_t>1 and n_p>1 else "Patrón parcial"))
-    return dict(FR=fr,GN=[gn_raw],GE=[],RP=rp,LD=[],ground=ground_cards)
+    return dict(FR=fr,GN=[gn_raw],GE=[],RP=rp,LD=ld,ground=ground_cards)

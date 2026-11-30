@@ -31,3 +31,11 @@ test("MININEC sin deck: tarjetas vacías como antes", () => {
   assert.deepEqual(j.cards.FR, []);
   assert.deepEqual(j.cards.GN, []);
 });
+
+test("CONDUCTIVITY del deck MININEC se informa como LD 5 (cobre)", async () => {
+  const { mininecDeckCards } = await import("../../js/src/deck.mjs");
+  const c = mininecDeckCards("FREQ 3\nCONDUCTIVITY 58000000\nGROUND 13.0 0.005 0\n");
+  assert.equal(c.LD.length, 1);
+  assert.equal(c.LD[0].raw, "LD 5 0 0 0 58000000 0 0");
+  assert.equal(mininecDeckCards("FREQ 3\n").LD.length, 0);
+});
