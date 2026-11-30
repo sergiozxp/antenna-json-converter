@@ -1,6 +1,6 @@
 # Cambios
 
-## 0.2.0 (rama fix/nec5-y-javascript, sin publicar)
+## 0.2.0
 - Corregido: la impedancia de listados NEC-5 (Momwire Razor2P/BS2) salía con las columnas corridas
   (R = 0,0065 Ω y X = 66,36 Ω en lugar de 66,361 − j38,254 Ω). La fila NEC-5 tiene 12 campos
   (columna extra de fuente); ahora se leen los 9 últimos campos, válidos para NEC-2 y NEC-5.
