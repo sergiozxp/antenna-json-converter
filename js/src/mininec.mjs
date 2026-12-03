@@ -29,7 +29,7 @@ export function parse(text) {
                       horizontalDb: gain(h), axialRatio: null, tiltDeg: null, polarizationSense: null });
     }
   }
-  if (!blocks.length || blocks.some((b) => b.impedance === null || !b.points.length)) {
+  if (!blocks.length || blocks.some((b) => b.impedance === null)) {
     throw new Error("Listado incompleto o formato no reconocido");
   }
   return blocks;

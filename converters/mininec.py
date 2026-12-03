@@ -28,6 +28,6 @@ def parse(text):
         if m:
             th,ph,v,h,g=(to_float(x) for x in m.groups())
             b["points"].append(dict(thetaDeg=th,phiDeg=ph,gainDb=gain(g),verticalDb=gain(v),horizontalDb=gain(h),axialRatio=None,tiltDeg=None,polarizationSense=None))
-    if not blocks or any(b["impedance"] is None or not b["points"] for b in blocks):
+    if not blocks or any(b["impedance"] is None for b in blocks):
         raise ValueError("Listado incompleto o formato no reconocido")
     return blocks
