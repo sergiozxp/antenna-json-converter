@@ -1,5 +1,8 @@
 # Cambios
 
+## MININEC: patrón opcional
+- MININEC acepta frecuencias con impedancia y sin patrón de radiación (barridos sin THETA/PHI), igual que NEC2c. Los patrones presentes se conservan; no se inventan datos.
+
 ## 0.2.0
 - Corregido: la impedancia de listados NEC-5 (Momwire Razor2P/BS2) salía con las columnas corridas
   (R = 0,0065 Ω y X = 66,36 Ω en lugar de 66,361 − j38,254 Ω). La fila NEC-5 tiene 12 campos
