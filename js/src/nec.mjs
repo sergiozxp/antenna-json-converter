@@ -107,8 +107,23 @@ export function parse(text) {
       }
     }
   }
-  if (!blocks.length || blocks.some((b) => b.impedance === null || !b.points.length)) {
+  const merged = [];
+  const byFrequency = new Map();
+  for (const block of blocks) {
+    let current = byFrequency.get(block.frequency);
+    if (!current) {
+      current = { ...block, power: { ...block.power } };
+      byFrequency.set(block.frequency, current);
+      merged.push(current);
+      continue;
+    }
+    if (block.impedance !== null) current.impedance = block.impedance;
+    if (block.points.length) current.points = block.points;
+    Object.assign(current.power, block.power);
+    if (block.environment !== null) current.environment = block.environment;
+  }
+  if (!merged.length || merged.some((b) => b.impedance === null)) {
     throw new Error("Listado incompleto o formato no reconocido");
   }
-  return blocks;
+  return merged;
 }

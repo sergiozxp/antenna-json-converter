@@ -65,23 +65,24 @@ export function convert(text, engine, filename, options = {}) {
   const blocks = parse(text);
   const [version, versionEvidence, versionNote] = engineInfo(readVersion(text), engineMeta);
   const fs = blocks.map((b) => b.frequency);
-  if (new Set(fs).size !== fs.length) throw new Error("Frecuencias duplicadas: bloques múltiples no admitidos");
   if (fs.some((x) => !Number.isFinite(x) || x <= 0)) throw new Error("Frecuencia inválida");
-  const points = blocks[0].points.map((p) => ({ thetaDeg: p.thetaDeg, phiDeg: p.phiDeg }));
+  const patternBlocks = blocks.filter((b) => b.points.length);
+  const patternSource = patternBlocks[0] || null;
+  const points = patternSource ? patternSource.points.map((p) => ({ thetaDeg: p.thetaDeg, phiDeg: p.phiDeg })) : [];
   const keyOf = (p) => p.thetaDeg + "," + p.phiDeg;
   const keys = points.map(keyOf);
   if (new Set(keys).size !== keys.length) throw new Error("Patrones múltiples o ángulos duplicados");
   for (const b of blocks) {
     const k = b.points.map(keyOf);
-    if (k.length !== keys.length || k.some((x, i) => x !== keys[i])) {
+    if (k.length && (k.length !== keys.length || k.some((x, i) => x !== keys[i]))) {
       throw new Error("Mallas angulares distintas; no se interpolan");
     }
-    if (b.impedance.some((x) => !Number.isFinite(x))) throw new Error("Impedancia no finita");
+    if (b.impedance === null || b.impedance.some((x) => !Number.isFinite(x))) throw new Error("Impedancia no finita");
   }
   const center = (Math.min(...fs) + Math.max(...fs)) / 2;
   const target = reference === null ? center : reference;
-  let ref = blocks[0];
-  for (const b of blocks) {
+  let ref = (patternBlocks.length ? patternBlocks : blocks)[0];
+  for (const b of (patternBlocks.length ? patternBlocks : blocks)) {
     if (Math.abs(b.frequency - target) < Math.abs(ref.frequency - target)) ref = b;
   }
   const p = peak(ref);
@@ -91,9 +92,9 @@ export function convert(text, engine, filename, options = {}) {
   const dc = (engine === "mininec" && mininecDeckCards(srcN)) || deckCards(srcN);
   const rp = {
     index: 0, raw: null, nTheta: th.length, nPhi: ph.length,
-    thetaStart: Math.min(...th), thetaStop: Math.max(...th), thetaStep: th.length > 1 ? th[1] - th[0] : null,
-    phiStart: Math.min(...ph), phiStop: Math.max(...ph), phiStep: ph.length > 1 ? ph[1] - ph[0] : null,
-    supported: keys.length === th.length * ph.length, kind: "Patrón extraído",
+    thetaStart: th.length ? Math.min(...th) : null, thetaStop: th.length ? Math.max(...th) : null, thetaStep: th.length > 1 ? th[1] - th[0] : null,
+    phiStart: ph.length ? Math.min(...ph) : null, phiStop: ph.length ? Math.max(...ph) : null, phiStep: ph.length > 1 ? ph[1] - ph[0] : null,
+    supported: keys.length > 0 && keys.length === th.length * ph.length, kind: "Patrón extraído",
   };
   const pw = (b, k) => (k in (b.power || {}) ? b.power[k] : null);
   return {
@@ -117,7 +118,7 @@ export function convert(text, engine, filename, options = {}) {
     nativeOutput: { format: fmt, fileName: filename, embedded: false, engineSelectedByUser: engine },
     cards: { FR: dc.FR, GN: dc.GN, GE: dc.GE, RP: dc.RP.length ? dc.RP : [rp], LD: dc.LD },
     patternSeries: { format: "nec2c-pattern-series-v2", points,
-      frequencies: blocks.map((b) => ({ frequencyMHz: b.frequency, gainDb: b.points.map((q) => q.gainDb) })) },
+      frequencies: blocks.map((b) => ({ frequencyMHz: b.frequency, gainDb: b.points.length ? b.points.map((q) => q.gainDb) : [] })) },
     theoreticalCenterFrequencyMHz: center,
     referenceFrequencyMHz: ref.frequency,
     impedanceReferenceOhm: z0,
@@ -133,6 +134,6 @@ export function convert(text, engine, filename, options = {}) {
     maximumDirectionAtReference: { thetaDeg: p ? p.thetaDeg : null, phiDeg: p ? p.phiDeg : null,
       elevationDeg: p ? 90 - p.thetaDeg : null, polarization: null },
     frontBack: { defined: false, frontAzimuthDeg: null, elevationDeg: null, valueDb: null },
-    pattern: { status: "available", rpIndex: 0, rp: dc.RP.length ? dc.RP[0] : rp, frequencyMHz: ref.frequency, thetaDeg: th, phiDeg: ph, points: ref.points },
+    pattern: { status: ref.points.length ? "available" : "unavailable", rpIndex: 0, rp: dc.RP.length ? dc.RP[0] : rp, frequencyMHz: ref.frequency, thetaDeg: th, phiDeg: ph, points: ref.points },
   };
 }
