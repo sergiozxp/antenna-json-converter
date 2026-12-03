@@ -122,6 +122,24 @@ def parse(text):
                                         verticalDb=gain(v), horizontalDb=gain(h),
                                         axialRatio=None, tiltDeg=None,
                                         polarizationSense=None))
-    if not blocks or any(b["impedance"] is None or not b["points"] for b in blocks):
+    merged = []
+    by_frequency = {}
+    for block in blocks:
+        current = by_frequency.get(block["frequency"])
+        if current is None:
+            current = dict(block)
+            current["power"] = dict(block["power"])
+            by_frequency[block["frequency"]] = current
+            merged.append(current)
+            continue
+        if block["impedance"] is not None:
+            current["impedance"] = block["impedance"]
+        if block["points"]:
+            current["points"] = block["points"]
+        current["power"].update(block["power"])
+        if block["environment"] is not None:
+            current["environment"] = block["environment"]
+    blocks = merged
+    if not blocks or any(b["impedance"] is None for b in blocks):
         raise ValueError("Listado incompleto o formato no reconocido")
     return blocks
