@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { convert } from "../../js/src/converter.mjs";
+import { convert, convertMomwireApi } from "../../js/src/converter.mjs";
 
 export const TESTS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -18,6 +18,12 @@ export function cargarCasos() {
 
 export function ejecutarCaso(caso, savedAt) {
   const entrada = path.basename(caso.input);
+  if (caso.engine === "momwire-api-3") {
+    return convertMomwireApi(leerJson(caso.model), leerJson(caso.input), entrada, {
+      reference: caso.reference ?? null, z0: caso.z0 ?? null, savedAt,
+      engineMeta: caso.meta ? leerJson(caso.meta) : null,
+    });
+  }
   return convert(leerLatin1(caso.input), caso.engine, entrada, {
     reference: caso.reference ?? null,
     z0: caso.z0 ?? 50,

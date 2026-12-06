@@ -4,8 +4,11 @@ import datetime
 import json
 import math
 from pathlib import Path
-from converters import nec, mininec
+from converters import nec, mininec, momwire_api
 from converters.deck import deck_cards, mininec_deck_cards
+
+VERSION="0.3.0"  # debe coincidir con js/package.json y js/src/version.mjs (lo comprueba una prueba)
+API_ENGINE="momwire-api-3"
 
 # clave -> (nombre en el JSON, analizador, formato nativo, lector de versión)
 ENGINES={"nec2":("nec2c",nec.parse,"nec2c .out",nec.listing_version),"momwire-nec2":("momwire",nec.parse,"nec2c .out",nec.listing_version),"razor2p":("momwire-razor2p",nec.parse,"NEC-5 .out",nec.listing_version),"bs2":("momwire-bs2",nec.parse,"NEC-5 .out",nec.listing_version),"mininec":("mininec",mininec.parse,"MININEC salida de texto",lambda text:None)}
@@ -14,20 +17,20 @@ def normalize_newlines(text):
     """sourceText siempre con saltos LF, sin importar cómo se haya leído el deck."""
     return text.replace("\r\n","\n").replace("\r","\n")
 
-def engine_info(listing, engine_meta):
-    """Versión del motor y su evidencia. engine_meta (del ejecutor) manda sobre el listado."""
+def engine_info(listing, engine_meta, origin="el listado", evidence=None):
+    """Versión del motor y su evidencia. engine_meta (del ejecutor) manda sobre el listado (o la salida)."""
     note=""
     meta_ver=(engine_meta or {}).get("version")
     if listing:
         l_ver=listing["version"]
-        l_ev="Línea de cabecera del listado: "+repr(listing["line"])
+        l_ev=evidence or "Línea de cabecera del listado: "+repr(listing["line"])
     else:
         l_ver=None; l_ev="No extraída"
     if meta_ver:
         sha=(engine_meta or {}).get("sha256")
         ev="Informada por el ejecutor local"+(" (SHA-256 del motor verificado: "+sha+")" if sha else "")
         if l_ver and l_ver!=meta_ver:
-            note=" Discrepancia: el listado indica versión "+l_ver+" y el ejecutor informó "+meta_ver+"."
+            note=" Discrepancia: "+origin+" indica versión "+l_ver+" y el ejecutor informó "+meta_ver+"."
         return meta_ver,ev,note
     return l_ver,l_ev,note
 
@@ -37,6 +40,10 @@ def convert(text, engine, filename, reference=None, z0=50, saved_at=None, source
     name,parse,fmt,read_version=ENGINES[engine]
     blocks=parse(text)
     version,version_evidence,version_note=engine_info(read_version(text),engine_meta)
+    dc=(mininec_deck_cards(normalize_newlines(source_text)) if engine=="mininec" else None) or deck_cards(normalize_newlines(source_text))
+    return _assemble(blocks,name,fmt,engine,version,version_evidence,version_note,filename,reference,z0,saved_at,source_text,dc)
+
+def _assemble(blocks, name, fmt, engine, version, version_evidence, version_note, filename, reference, z0, saved_at, source_text, dc):
     fs=[b["frequency"] for b in blocks]
     if any(not math.isfinite(x) or x<=0 for x in fs):
         raise ValueError("Frecuencia inválida")
@@ -57,7 +64,6 @@ def convert(text, engine, filename, reference=None, z0=50, saved_at=None, source
     ref=min(pattern_blocks or blocks,key=lambda b:abs(b["frequency"]-(center if reference is None else reference)))
     p=peak(ref)
     th=sorted({a for a,b in keys}); ph=sorted({b for a,b in keys})
-    dc=(mininec_deck_cards(normalize_newlines(source_text)) if engine=="mininec" else None) or deck_cards(normalize_newlines(source_text))
     rp=dict(index=0,raw=None,nTheta=len(th),nPhi=len(ph),thetaStart=min(th) if th else None,thetaStop=max(th) if th else None,thetaStep=th[1]-th[0] if len(th)>1 else None,phiStart=min(ph) if ph else None,phiStop=max(ph) if ph else None,phiStep=ph[1]-ph[0] if len(ph)>1 else None,supported=bool(keys) and len(keys)==len(th)*len(ph),kind="Patrón extraído")
     return dict(schemaVersion=1,savedAt=saved_at if saved_at is not None else datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="milliseconds").replace("+00:00","Z"),name=Path(filename).stem,description="",installationHeightM=None,
         geometryHeights=dict(referencePlaneZ_M=None,minimumWireZ_M=None,maximumWireZ_M=None,feedpointZ_M=None,heightsAreAboveGroundPlane=None,referenceDefinition="No extraído"),
@@ -73,11 +79,34 @@ def convert(text, engine, filename, reference=None, z0=50, saved_at=None, source
         frontBack=dict(defined=False,frontAzimuthDeg=None,elevationDeg=None,valueDb=None),
         pattern=dict(status="available" if ref["points"] else "unavailable",rpIndex=0,rp=(dc["RP"][0] if dc["RP"] else rp),frequencyMHz=ref["frequency"],thetaDeg=th,phiDeg=ph,points=ref["points"]))
 
+def convert_momwire_api(model, result, filename, reference=None, z0=None, saved_at=None, engine_meta=None):
+    """Entrada JSON de Momwire + resultados momwire-api-3 -> JSON de NEC2CG. z0=None usa reference_ohm de los resultados."""
+    blocks,info=momwire_api.parse(model,result)
+    if z0 is None:
+        z0=result.get("reference_ohm",50)
+    if isinstance(z0,bool) or not isinstance(z0,(int,float)) or not math.isfinite(z0) or z0<=0:
+        raise ValueError("Impedancia de referencia inválida")
+    ver=result.get("momwire_version")
+    listing=dict(version=ver,line=None) if ver else None
+    version,version_evidence,version_note=engine_info(listing,engine_meta,"la salida","Campo momwire_version de la salida momwire-api-3")
+    solver=result.get("solver")
+    if not isinstance(solver,str) or not solver:
+        raise ValueError("Los resultados no indican el solver")
+    dc=deck_cards(info["deck"])
+    d=_assemble(blocks,"momwire-"+solver,"momwire-api-3 JSON",API_ENGINE,version,version_evidence,version_note,filename,reference,float(z0),saved_at,momwire_api.source_text(model),dc)
+    d["geometryHeights"]=momwire_api._geometry(model,info["kind"])
+    d["wireLoss"]=momwire_api.wire_loss(model)
+    d["notes"]=momwire_api.notes(model,result,blocks)+version_note
+    d["engine"]["numericPrecision"]="Valores de la API directa sin redondear"
+    d["engine"]["gainTypeNote"]="Ganancia total de la API directa; -200 dB (ganancia nula) se guarda como null"
+    return d
+
 def main():
     ap=argparse.ArgumentParser()
-    ap.add_argument("--engine",choices=ENGINES,required=True)
+    ap.add_argument("--engine",choices=[*ENGINES,API_ENGINE],required=True)
+    ap.add_argument("--model",type=Path,help="solo con momwire-api-3: JSON de entrada del modelo (el que lee momwire_api.py)")
     ap.add_argument("input",type=Path); ap.add_argument("output",type=Path)
-    ap.add_argument("--reference",type=float); ap.add_argument("--z0",type=float,default=50)
+    ap.add_argument("--reference",type=float); ap.add_argument("--z0",type=float,default=None,help="ohmios (por defecto 50; con momwire-api-3, reference_ohm de los resultados)")
     ap.add_argument("--deck",type=Path,help="deck de entrada (.nec/.txt) para guardar como sourceText")
     ap.add_argument("--meta",type=Path,help="JSON con version/sha256 del motor informados por el ejecutor")
     ap.add_argument("--saved-at",help="marca de tiempo fija (pruebas reproducibles)")
@@ -85,11 +114,18 @@ def main():
     try:
         if a.input.resolve()==a.output.resolve():
             raise ValueError("Entrada y salida deben ser distintas")
+        if (a.engine==API_ENGINE)!=(a.model is not None):
+            raise ValueError("--model es obligatorio con momwire-api-3 y solo se admite con él")
+        if a.engine==API_ENGINE and a.deck:
+            raise ValueError("--deck no se usa con momwire-api-3: la entrada se pasa con --model")
         src=a.deck.read_text(encoding="latin-1") if a.deck else ""
         meta=json.loads(a.meta.read_text(encoding="utf-8")) if a.meta else None
-        d=convert(a.input.read_text(encoding="latin-1"),a.engine,a.input.name,a.reference,a.z0,a.saved_at,src,meta)
+        if a.engine==API_ENGINE:
+            d=convert_momwire_api(json.loads(a.model.read_text(encoding="utf-8")),json.loads(a.input.read_text(encoding="utf-8")),a.input.name,a.reference,a.z0,a.saved_at,meta)
+        else:
+            d=convert(a.input.read_text(encoding="latin-1"),a.engine,a.input.name,a.reference,50 if a.z0 is None else a.z0,a.saved_at,src,meta)
         a.output.write_text(json.dumps(d,ensure_ascii=False,allow_nan=False,separators=(",",":")),encoding="utf-8")
-    except (OSError,ValueError,KeyError) as exc:
+    except (OSError,ValueError,KeyError) as exc:  # json.JSONDecodeError es ValueError
         ap.exit(1,f"Error: {exc}\n")
 
 if __name__=="__main__":

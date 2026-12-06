@@ -1,0 +1,42 @@
+{
+ "schema": "momwire-api-3",
+ "momwire_version": "0.99.0",
+ "solver": "razor2p",
+ "accelerated": false,
+ "accelerator_variant": null,
+ "ground": "pec",
+ "theta_deg": [
+  0,
+  90
+ ],
+ "phi_deg": [
+  0,
+  180
+ ],
+ "reference_ohm": 50,
+ "results": [
+  {
+   "frequency_mhz": 10.0,
+   "wavelength_m": 29.979246,
+   "r_ohm": 60,
+   "x_ohm": -20,
+   "swr": 1.5,
+   "return_loss_db": 14.0,
+   "reflection_coefficient": {
+    "re": 0.1,
+    "im": -0.1,
+    "abs": 0.1414
+   },
+   "feed_voltage_v": 1.0,
+   "feed_current_a": {
+    "re": 0.015,
+    "im": 0.004,
+    "abs": 0.0155
+   },
+   "input_power_w": 0.0075,
+   "elapsed_s": 0.01
+  }
+ ],
+ "advisories": [],
+ "elapsed_s": 0.05
+}

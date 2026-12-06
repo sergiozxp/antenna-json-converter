@@ -3,6 +3,10 @@
 import * as nec from "./nec.mjs";
 import * as mininec from "./mininec.mjs";
 import { deckCards, mininecDeckCards } from "./deck.mjs";
+import * as api from "./momwire_api.mjs";
+export { VERSION } from "./version.mjs";
+
+export const API_ENGINE = "momwire-api-3";
 
 // clave -> [nombre en el JSON, analizador, formato nativo, lector de versión]
 export const ENGINES = {
@@ -13,20 +17,20 @@ export const ENGINES = {
   "mininec": ["mininec", mininec.parse, "MININEC salida de texto", () => null],
 };
 
-function engineInfo(listing, engineMeta) {
+function engineInfo(listing, engineMeta, origin = "el listado", evidence = null) {
   let note = "";
   const metaVer = engineMeta ? engineMeta.version : undefined;
   let lVer = null;
   let lEv = "No extraída";
   if (listing) {
     lVer = listing.version;
-    lEv = "Línea de cabecera del listado: " + pyRepr(listing.line);
+    lEv = evidence || "Línea de cabecera del listado: " + pyRepr(listing.line);
   }
   if (metaVer) {
     const sha = engineMeta.sha256;
     const ev = "Informada por el ejecutor local" + (sha ? " (SHA-256 del motor verificado: " + sha + ")" : "");
     if (lVer && lVer !== metaVer) {
-      note = " Discrepancia: el listado indica versión " + lVer + " y el ejecutor informó " + metaVer + ".";
+      note = " Discrepancia: " + origin + " indica versión " + lVer + " y el ejecutor informó " + metaVer + ".";
     }
     return [metaVer, ev, note];
   }
@@ -64,6 +68,13 @@ export function convert(text, engine, filename, options = {}) {
   const [name, parse, fmt, readVersion] = ENGINES[engine];
   const blocks = parse(text);
   const [version, versionEvidence, versionNote] = engineInfo(readVersion(text), engineMeta);
+  const srcN = sourceText.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  const dc = (engine === "mininec" && mininecDeckCards(srcN)) || deckCards(srcN);
+  return assemble(blocks, name, fmt, engine, version, versionEvidence, versionNote, filename, { reference, z0, savedAt, sourceText }, dc);
+}
+
+function assemble(blocks, name, fmt, engine, version, versionEvidence, versionNote, filename, options, dc) {
+  const { reference, z0, savedAt, sourceText } = options;
   const fs = blocks.map((b) => b.frequency);
   if (fs.some((x) => !Number.isFinite(x) || x <= 0)) throw new Error("Frecuencia inválida");
   const patternBlocks = blocks.filter((b) => b.points.length);
@@ -88,8 +99,6 @@ export function convert(text, engine, filename, options = {}) {
   const p = peak(ref);
   const th = sortNum(uniq(points.map((q) => q.thetaDeg)));
   const ph = sortNum(uniq(points.map((q) => q.phiDeg)));
-  const srcN = sourceText.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
-  const dc = (engine === "mininec" && mininecDeckCards(srcN)) || deckCards(srcN);
   const rp = {
     index: 0, raw: null, nTheta: th.length, nPhi: ph.length,
     thetaStart: th.length ? Math.min(...th) : null, thetaStop: th.length ? Math.max(...th) : null, thetaStep: th.length > 1 ? th[1] - th[0] : null,
@@ -136,4 +145,27 @@ export function convert(text, engine, filename, options = {}) {
     frontBack: { defined: false, frontAzimuthDeg: null, elevationDeg: null, valueDb: null },
     pattern: { status: ref.points.length ? "available" : "unavailable", rpIndex: 0, rp: dc.RP.length ? dc.RP[0] : rp, frequencyMHz: ref.frequency, thetaDeg: th, phiDeg: ph, points: ref.points },
   };
+}
+
+// Entrada JSON de Momwire + resultados momwire-api-3 -> JSON de NEC2CG. z0 = null usa reference_ohm de los resultados.
+export function convertMomwireApi(model, result, filename, options = {}) {
+  const { reference = null, savedAt = null, engineMeta = null } = options;
+  let z0 = options.z0 ?? null;
+  const [blocks, info] = api.parse(model, result);
+  if (z0 === null) z0 = result.reference_ohm !== undefined ? result.reference_ohm : 50;
+  if (typeof z0 !== "number" || !Number.isFinite(z0) || z0 <= 0) throw new Error("Impedancia de referencia inválida");
+  const ver = result.momwire_version;
+  const listing = ver ? { version: ver, line: null } : null;
+  const [version, versionEvidence, versionNote] = engineInfo(listing, engineMeta, "la salida", "Campo momwire_version de la salida momwire-api-3");
+  const solver = result.solver;
+  if (typeof solver !== "string" || !solver) throw new Error("Los resultados no indican el solver");
+  const dc = deckCards(info.deck);
+  const d = assemble(blocks, "momwire-" + solver, "momwire-api-3 JSON", API_ENGINE, version, versionEvidence, versionNote, filename,
+    { reference, z0, savedAt, sourceText: api.sourceText(model) }, dc);
+  d.geometryHeights = api.geometry(model, info.kind);
+  d.wireLoss = api.wireLoss(model);
+  d.notes = api.notes(model, result, blocks) + versionNote;
+  d.engine.numericPrecision = "Valores de la API directa sin redondear";
+  d.engine.gainTypeNote = "Ganancia total de la API directa; -200 dB (ganancia nula) se guarda como null";
+  return d;
 }

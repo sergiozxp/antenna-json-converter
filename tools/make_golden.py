@@ -10,7 +10,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
-from converter import convert  # noqa: E402
+from converter import convert, convert_momwire_api  # noqa: E402
 
 TESTS = RAIZ / "tests"
 
@@ -23,8 +23,12 @@ def cargar_casos():
 def ejecutar_caso(caso, saved_at):
     """Convierte un caso de cases.json. Devuelve el dict resultante."""
     entrada = TESTS / caso["input"]
-    deck = (TESTS / caso["deck"]).read_text(encoding="latin-1") if caso.get("deck") else ""
     meta = json.loads((TESTS / caso["meta"]).read_text(encoding="utf-8")) if caso.get("meta") else None
+    if caso["engine"] == "momwire-api-3":
+        modelo = json.loads((TESTS / caso["model"]).read_text(encoding="utf-8"))
+        resultados = json.loads(entrada.read_text(encoding="utf-8"))
+        return convert_momwire_api(modelo, resultados, entrada.name, caso.get("reference"), caso.get("z0"), saved_at, meta)
+    deck = (TESTS / caso["deck"]).read_text(encoding="latin-1") if caso.get("deck") else ""
     return convert(entrada.read_text(encoding="latin-1"), caso["engine"], entrada.name,
                    caso.get("reference"), caso.get("z0", 50), saved_at, deck, meta)
 
