@@ -108,6 +108,33 @@ export function geometry(model, kind) {
   };
 }
 
+// null si no hay conductividad; [true, s] con un valor para todos los hilos; [false, [s|null, ...]] por hilo.
+function sigmas(model) {
+  const s = model.wire_conductivity;
+  if (s === undefined || s === null) return null;
+  if (Array.isArray(s)) {
+    if (!Array.isArray(model.wires) || s.length !== model.wires.length) throw new Error("wire_conductivity debe tener un valor por hilo");
+    if (s.some((x) => x !== null && !isNum(x))) throw new Error("Valor numérico inválido en la entrada");
+    return [false, s.slice()];
+  }
+  if (!isNum(s)) throw new Error("Valor numérico inválido en la entrada");
+  return [true, s];
+}
+
+function uniformSigma(sig) {
+  if (sig[0]) return sig[1];
+  const v = sig[1];
+  return v.length && v[0] !== null && v.every((x) => x === v[0]) ? v[0] : null;
+}
+
+function ldLines(model) {
+  const sig = sigmas(model);
+  if (sig === null) return [];
+  const u = uniformSigma(sig);
+  if (u !== null) return ["LD 5 0 0 0 " + fmt(u)];
+  return sig[1].flatMap((x, i) => (x === null ? [] : [`LD 5 ${i + 1} 0 0 ${fmt(x)}`]));
+}
+
 function syntheticDeck(model, result, kind, ground) {
   const f = numbers(model.frequencies_mhz, "frequencies_mhz");
   const lines = [];
@@ -118,8 +145,7 @@ function syntheticDeck(model, result, kind, ground) {
   else if (kind === "pec") lines.push("GN 1 0 0 0 0 0");
   else if (kind === "reflection") lines.push(`GN 0 0 0 0 ${fmt(ground.eps_r)} ${fmt(ground.sigma)}`);
   else if (kind === "sommerfeld") lines.push(`GN 2 0 0 0 ${fmt(ground.eps_r)} ${fmt(ground.sigma)}`);
-  const sigma = model.wire_conductivity;
-  if (sigma !== undefined && sigma !== null) lines.push("LD 5 0 0 0 " + fmt(sigma));
+  lines.push(...ldLines(model));
   const th = numbers(result.theta_deg, "theta_deg"), ph = numbers(result.phi_deg, "phi_deg");
   const ut = uniform(th), up = uniform(ph);
   if (ut && up) lines.push(`RP 0 ${th.length} ${ph.length} 1000 ${fmt(ut[0])} ${fmt(up[0])} ${fmt(ut[1])} ${fmt(up[1])}`);
@@ -222,7 +248,9 @@ export function notes(model, result, blocks) {
 }
 
 export function wireLoss(model) {
-  const s = model.wire_conductivity;
-  if (s === undefined || s === null) return { included: null, sigmaSPerM: null, source: "No indicado en la entrada" };
-  return { included: true, sigmaSPerM: s, source: "Entrada momwire-api-3: wire_conductivity" };
+  const sig = sigmas(model);
+  if (sig === null || (!sig[0] && sig[1].every((x) => x === null))) return { included: null, sigmaSPerM: null, source: "No indicado en la entrada" };
+  const u = uniformSigma(sig);
+  if (u === null) return { included: true, sigmaSPerM: null, source: "Entrada momwire-api-3: wire_conductivity distinta por hilo (ver cards.LD)" };
+  return { included: true, sigmaSPerM: u, source: "Entrada momwire-api-3: wire_conductivity" };
 }

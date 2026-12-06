@@ -138,6 +138,41 @@ def _geometry(model, kind):
                 else "Espacio libre: sin plano de referencia (API directa de Momwire)")
 
 
+def _sigmas(model):
+    """None si no hay conductividad; (True, s) con un valor para todos los hilos; (False, [s|None, ...]) por hilo."""
+    s = model.get("wire_conductivity")
+    if s is None:
+        return None
+    if isinstance(s, list):
+        wires = model.get("wires")
+        if not isinstance(wires, list) or len(s) != len(wires):
+            raise ValueError("wire_conductivity debe tener un valor por hilo")
+        if any(x is not None and not _num(x) for x in s):
+            raise ValueError("Valor numérico inválido en la entrada")
+        return (False, list(s))
+    if not _num(s):
+        raise ValueError("Valor numérico inválido en la entrada")
+    return (True, s)
+
+
+def _uniform_sigma(sig):
+    """Valor único si todos los hilos tienen la misma conductividad; None si no."""
+    if sig[0]:
+        return sig[1]
+    v = sig[1]
+    return v[0] if v and v[0] is not None and all(x == v[0] for x in v) else None
+
+
+def _ld_lines(model):
+    sig = _sigmas(model)
+    if sig is None:
+        return []
+    u = _uniform_sigma(sig)
+    if u is not None:
+        return ["LD 5 0 0 0 " + fmt(u)]
+    return ["LD 5 %d 0 0 %s" % (i + 1, fmt(x)) for i, x in enumerate(sig[1]) if x is not None]
+
+
 def synthetic_deck(model, result, kind, ground):
     """Tarjetas NEC equivalentes a los datos de la entrada, solo para derivar cards.* con deck_cards."""
     f = _numbers(model.get("frequencies_mhz"), "frequencies_mhz")
@@ -155,9 +190,7 @@ def synthetic_deck(model, result, kind, ground):
         lines.append("GN 0 0 0 0 %s %s" % (fmt(ground["eps_r"]), fmt(ground["sigma"])))
     elif kind == "sommerfeld":
         lines.append("GN 2 0 0 0 %s %s" % (fmt(ground["eps_r"]), fmt(ground["sigma"])))
-    sigma = model.get("wire_conductivity")
-    if sigma is not None:
-        lines.append("LD 5 0 0 0 " + fmt(sigma))
+    lines += _ld_lines(model)
     th, ph = _numbers(result.get("theta_deg"), "theta_deg"), _numbers(result.get("phi_deg"), "phi_deg")
     ut, up = _uniform(th), _uniform(ph)
     if ut and up:
@@ -279,7 +312,10 @@ def source_text(model):
 
 
 def wire_loss(model):
-    s = model.get("wire_conductivity")
-    if s is None:
+    sig = _sigmas(model)
+    if sig is None or (not sig[0] and all(x is None for x in sig[1])):
         return dict(included=None, sigmaSPerM=None, source="No indicado en la entrada")
-    return dict(included=True, sigmaSPerM=float(s), source="Entrada momwire-api-3: wire_conductivity")
+    u = _uniform_sigma(sig)
+    if u is None:
+        return dict(included=True, sigmaSPerM=None, source="Entrada momwire-api-3: wire_conductivity distinta por hilo (ver cards.LD)")
+    return dict(included=True, sigmaSPerM=float(u), source="Entrada momwire-api-3: wire_conductivity")

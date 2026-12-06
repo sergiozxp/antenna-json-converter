@@ -1,78 +1,95 @@
-// Adaptador momwire-api-3: contrato, ganancia nula frente a dato no disponible y compatibilidad con NEC2CG.
+// Adaptador momwire-api-3 con resultados reales de Momwire 0.99.0 (BS2 y Razor2P) y sus JSON de entrada.
+// Los casos «mapeo» y «error» derivan de esos datos reales con pequeñas mutaciones (ver cases.json); no hay fixtures sintéticos.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { convert, convertMomwireApi, VERSION } from "../../js/src/converter.mjs";
+import { convert, VERSION } from "../../js/src/converter.mjs";
+import { cargarCasos, ejecutarCaso } from "./casos.mjs";
 
 const aqui = path.dirname(fileURLToPath(import.meta.url));
 const F = (...p) => path.join(aqui, "..", "fixtures", ...p);
-const J = (n) => JSON.parse(readFileSync(F("momwire_api", n), "utf8"));
 const { comparisonValidateResultData: validar, comparisonCompatibility: comparar } =
   createRequire(import.meta.url)(F("nec2cg", "validador.cjs"));
-const api = (n, o = {}) => convertMomwireApi(J(n + "-entrada.json"), J(n + "-resultados.json"), n + "-resultados.json", o);
+const { savedAt, cases } = cargarCasos();
+const caso = (id) => ejecutarCaso(cases.find((c) => c.id === id), savedAt);
 
-test("NEC2CG acepta el JSON del adaptador tras serializarlo", () => {
-  for (const n of ["libre-1f", "sommerfeld-barrido", "reflexion-no-uniforme", "pec-sin-patron"]) {
-    validar(JSON.parse(JSON.stringify(api(n))));
+test("NEC2CG acepta el JSON de las cuatro combinaciones reales", () => {
+  for (const id of ["api-E_plegado-bs2", "api-E_plegado-razor2p", "api-F_vertical-bs2", "api-F_vertical-razor2p"]) {
+    validar(JSON.parse(JSON.stringify(caso(id))));
   }
 });
 
-test("cards.FR, GN, LD y RP salen de la entrada; el suelo trae εr y σ que la salida no repite", () => {
-  const d = api("sommerfeld-barrido");
-  assert.equal(d.cards.FR[0].raw, "FR 0 3 0 0 7 0.1");
+test("E plegado (entrada escalar): FR, GN, LD, RP, Z0 y geometría salen de la entrada", () => {
+  const d = caso("api-E_plegado-bs2");
+  assert.equal(d.cards.FR[0].raw, "FR 0 101 0 0 13.7 0.01");
   assert.deepEqual(d.cards.GN, ["GN 2 0 0 0 13 0.005"]);
   assert.deepEqual(d.groundModel.modelTypeCodes, [2]);
-  assert.equal(d.cards.LD[0].raw, "LD 5 0 0 0 58000000");
-  assert.equal(d.conductorMaterials[0].conductivitySPerM, 58000000);
-  assert.equal(d.cards.RP[0].raw, "RP 0 4 5 1000 0 0 30 90");
-  assert.equal(d.impedanceReferenceOhm, 75);
-  assert.equal(d.geometryHeights.minimumWireZ_M, 6);
-  assert.equal(d.geometryHeights.maximumWireZ_M, 8);
+  assert.deepEqual(d.cards.LD.map((c) => c.raw), ["LD 5 0 0 0 58000000"]);
+  assert.equal(d.wireLoss.sigmaSPerM, 58000000);
+  assert.equal(d.cards.RP[0].raw, "RP 0 19 37 1000 0 0 5 10");
+  assert.equal(d.impedanceReferenceOhm, 300);
+  assert.equal(d.frequencies.length, 101);
+  assert.deepEqual([d.geometryHeights.minimumWireZ_M, d.geometryHeights.maximumWireZ_M, d.geometryHeights.feedpointZ_M], [10, 10.1, 10]);
   assert.equal(d.engine.name, "momwire-bs2");
   assert.equal(d.engine.version, "0.99.0");
-  assert.match(d.sourceText, /"frequencies_mhz":\[7,7\.1,7\.2\]/);
+  assert.match(d.notes, /insulation_radius, insulation_eps_r, insulation_loss_tangent, junctions/);
+  assert.match(d.sourceText, /"reference_ohm":300/);
 });
 
-test("barrido no uniforme: una tarjeta FR por frecuencia; sigma pequeño sin notación científica", () => {
-  const d = api("reflexion-no-uniforme");
-  assert.deepEqual(d.cards.FR.map((c) => c.raw), ["FR 0 1 0 0 3.5 0", "FR 0 1 0 0 3.6 0", "FR 0 1 0 0 3.9 0"]);
-  assert.deepEqual(d.cards.GN, ["GN 0 0 0 0 4 0.00001"]);
-  assert.equal(d.wireLoss.included, null);
-  assert.deepEqual(d.cards.LD, []);
+test("F vertical (conductividad por hilo): una tarjeta LD por hilo", () => {
+  const d = caso("api-F_vertical-razor2p");
+  assert.deepEqual(d.cards.LD.map((c) => c.raw), [1, 2, 3, 4, 5, 6].map((i) => `LD 5 ${i} 0 0 ${i === 2 ? 35000000 : 58000000}`));
+  assert.equal(d.wireLoss.included, true);
+  assert.equal(d.wireLoss.sigmaSPerM, null);
+  assert.equal(d.cards.FR[0].raw, "FR 0 35 0 0 13 0.05");
+  assert.equal(d.geometryHeights.feedpointZ_M, 0.05);
+  assert.equal(d.geometryHeights.minimumWireZ_M, -0.05);
+  assert.equal(d.engine.name, "momwire-razor2p");
+  assert.equal(caso("api-mapeo-conductividad-igual-por-hilo").cards.LD[0].raw, "LD 5 0 0 0 58000000");
 });
 
-test("ganancia nula (-200 dB) es null; sin patrón es «no disponible», no nulo", () => {
-  const s = api("sommerfeld-barrido");
-  const nulos = s.pattern.points.filter((p) => p.gainDb === null);
-  assert.ok(nulos.length > 0 && nulos.every((p) => p.thetaDeg === 90));
-  assert.ok(s.patternSeries.frequencies[0].gainDb.includes(null));
-  assert.ok(s.pattern.points.every((p) => p.gainDb === null || p.gainDb > -200));
-  assert.ok(s.maximumGainAtReference > -200);
-  const sin = api("pec-sin-patron");
-  assert.equal(sin.pattern.status, "unavailable");
-  assert.deepEqual(sin.patternSeries.frequencies[0].gainDb, []);
-  assert.equal(sin.maximumGainAtReference, null);
-  assert.equal(sin.metrics[0].maximumGainDb, null);
-  assert.equal(sin.geometryHeights.feedpointZ_M, null);
+test("ganancia nula real (-200 dB) es null; las componentes nulas de la vertical también", () => {
+  const d = caso("api-F_vertical-bs2");
+  const nulos = d.pattern.points.filter((p) => p.gainDb === null);
+  assert.deepEqual([...new Set(nulos.map((p) => p.thetaDeg))].sort((a, b) => a - b), [0, 90]);
+  assert.ok(d.pattern.points.some((p) => p.verticalDb !== null && p.horizontalDb === null));
+  assert.ok(d.pattern.points.every((p) => p.gainDb === null || p.gainDb > -200));
+  assert.ok(d.maximumGainAtReference > -200);
+  assert.match(d.notes, /Puntos con ganancia nula: 210\./);
 });
 
-test("misma antena que un listado NEC: FR y GN coinciden; solo avisa de la malla RP", () => {
-  const nec = convert(readFileSync(F("razor2p", "dipolo_20m.out"), "latin1"), "razor2p", "dipolo_20m.out",
-    { sourceText: readFileSync(F("razor2p", "dipolo_20m.nec"), "latin1") });
-  const r = comparar([nec, api("libre-1f")]);
-  assert.deepEqual(r.errors, []);
-  assert.match(r.warnings.join("|"), /malla RP difiere/);
+test("sin gain_dbi el patrón es «no disponible», no ganancia nula", () => {
+  const d = caso("api-mapeo-sin-patron");
+  assert.equal(d.pattern.status, "unavailable");
+  assert.ok(d.patternSeries.frequencies.every((f) => f.gainDb.length === 0));
+  assert.equal(d.maximumGainAtReference, null);
+  assert.equal(d.metrics[0].maximumGainDb, null);
 });
 
-test("el aislamiento y otros parámetros sin campo propio se anotan y se conservan en sourceText", () => {
-  const d = api("sommerfeld-barrido");
-  assert.match(d.notes, /insulation_radius, insulation_eps_r/);
-  assert.match(d.notes, /Puntos con ganancia nula: 15\./);
-  assert.match(d.notes, /aviso de ejemplo/);
-  assert.match(d.sourceText, /"insulation_radius":0\.0035/);
+test("tarjetas GN de cada tipo de suelo y barrido no uniforme", () => {
+  assert.deepEqual(caso("api-mapeo-libre").cards.GN, ["GN -1"]);
+  assert.deepEqual(caso("api-mapeo-pec").cards.GN, ["GN 1 0 0 0 0 0"]);
+  assert.deepEqual(caso("api-mapeo-reflexion-sigma-pequeno").cards.GN, ["GN 0 0 0 0 4 0.00001"]);
+  assert.equal(caso("api-mapeo-frecuencias-no-uniformes").cards.FR.length, 35);
+});
+
+test("referencia y Z0 explícitos, y versión del ejecutor", () => {
+  const d = caso("api-F_vertical-ref-13.4-z0-75");
+  assert.equal(d.impedanceReferenceOhm, 75);
+  assert.equal(d.referenceFrequencyMHz, 13.4);
+  assert.match(caso("api-F_vertical-meta-ejecutor").engine.versionEvidence, /ejecutor local/);
+});
+
+test("misma antena que un listado NEC: se compara con FR y GN iguales o avisa de la diferencia real", () => {
+  const nec = convert(readFileSync(F("razor2p", "dipolo_suelo_real.out"), "latin1"), "razor2p", "dipolo_suelo_real.out",
+    { sourceText: readFileSync(F("razor2p", "dipolo_suelo_real.nec"), "latin1") });
+  const r = comparar([nec, caso("api-E_plegado-bs2")]);
+  assert.match(r.errors.join("|"), /barrido FR difiere/);
+  assert.ok(!/suelo GN difiere/.test(r.errors.join("|"))); // mismo suelo: GN 2 0 0 0 13 0.005
+  assert.deepEqual(comparar([caso("api-E_plegado-bs2"), caso("api-E_plegado-razor2p")]).errors, []);
 });
 
 test("la versión del conversor coincide en package.json y en converter.py", () => {
