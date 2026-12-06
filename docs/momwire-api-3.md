@@ -25,7 +25,7 @@ const json = convertMomwireApi(entrada, resultados, "resultados.json", { savedAt
 |---|---|
 | `cards.FR` | `frequencies_mhz`: `FR 0 n 0 0 f0 paso` si es uniforme (tolerancia 1e-9); si no, una `FR 0 1 0 0 f 0` por frecuencia |
 | `cards.GN`, `groundModel` | `ground`: `free` → `GN -1`; `pec` → `GN 1 0 0 0 0 0`; `reflection` → `GN 0 0 0 0 εr σ`; `sommerfeld` → `GN 2 0 0 0 εr σ`. `reflection` y `sommerfeld` exigen `eps_r` y `sigma` |
-| `cards.LD`, `conductorMaterials`, `wireLoss` | `wire_conductivity` → `LD 5 0 0 0 σ`. Sin él: `wireLoss.included = null` («no indicado»), no «sin pérdidas» |
+| `cards.LD`, `conductorMaterials`, `wireLoss` | `wire_conductivity` escalar (o lista con valores iguales) → `LD 5 0 0 0 σ`; lista con valores distintos → una `LD 5 <hilo> 0 0 σ` por hilo (numerado desde 1) y `wireLoss.sigmaSPerM = null`. Sin él: `wireLoss.included = null` («no indicado»), no «sin pérdidas» |
 | `cards.RP`, `pattern`, `patternSeries` | `theta_deg` × `phi_deg` de los resultados (`RP 0 nθ nφ 1000 θ0 φ0 Δθ Δφ` si ambas mallas son uniformes; si no, solo la descripción extraída, sin tarjeta inventada). Orden de puntos: θ varía más rápido, como en un listado NEC |
 | `geometryHeights` | mínimo y máximo de z de `wires`; z del punto de alimentación por `feed_wire_index` y `feed_arclength` (null si no se indican); con suelo, plano z = 0 |
 | `frequencies`, `metrics` | `r_ohm`, `x_ohm`, `input_power_w` (alimentación de 1 V pico) y el máximo del patrón; eficiencia y pérdidas quedan en null (la salida no las informa) |
@@ -42,6 +42,10 @@ Parámetros de la entrada sin campo propio en el esquema (`insulation_*`, `distr
 - **Dato no disponible**: si los resultados no traen `gain_dbi`, el patrón queda vacío (`gainDb: []`, `pattern.status = "unavailable"`, ganancia máxima `null`).
 - **Inconsistente**: un valor no numérico o no finito, una matriz que no coincide con la malla, o patrón en unas frecuencias y no en otras, es un error; no se rellena ni se interpola.
 
-## Límites
+## Pruebas y límites
 
-Las pruebas usan fixtures **sintéticos** (`tests/fixtures/momwire_api`, valores inventados con el formato documentado); no hay todavía una salida real de Momwire en el repositorio. No se hace validación científica de los resultados.
+Las pruebas usan resultados reales de Momwire 0.99.0 (BS2 y Razor2P) de dos antenas, con sus entradas (`tests/fixtures/momwire_api/LEEME.md`). Casos reales observados: la ganancia nula aparece en θ = 0° y 90° de la vertical, y la componente φ de una vertical es nula en casi toda la malla (`horizontalDb` = null).
+
+- `notes` copia los `advisories` del motor tal cual. Momwire repite el mismo aviso largo en cada frecuencia, así que con barridos largos `notes` crece (unos 45 KB con 35 frecuencias y 110 KB con 101).
+- `wire_radius` no tiene campo en el esquema NEC2CG: queda en `sourceText`.
+- No se hace validación científica de los resultados.

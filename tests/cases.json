@@ -106,104 +106,373 @@
    "golden": true
   },
   {
-   "id": "api-libre-1f",
+   "id": "api-E_plegado-bs2",
    "engine": "momwire-api-3",
-   "input": "fixtures/momwire_api/libre-1f-resultados.json",
-   "model": "fixtures/momwire_api/libre-1f-entrada.json",
+   "input": "fixtures/momwire_api/E_plegado_20m_PVC-bs2-resultados.json.gz",
+   "model": "fixtures/momwire_api/E_plegado_20m_PVC-entrada.json",
    "golden": true
   },
   {
-   "id": "api-sommerfeld-barrido",
+   "id": "api-E_plegado-razor2p",
    "engine": "momwire-api-3",
-   "input": "fixtures/momwire_api/sommerfeld-barrido-resultados.json",
-   "model": "fixtures/momwire_api/sommerfeld-barrido-entrada.json",
+   "input": "fixtures/momwire_api/E_plegado_20m_PVC-razor2p-resultados.json.gz",
+   "model": "fixtures/momwire_api/E_plegado_20m_PVC-entrada.json",
    "golden": true
   },
   {
-   "id": "api-reflexion-no-uniforme",
+   "id": "api-F_vertical-bs2",
    "engine": "momwire-api-3",
-   "input": "fixtures/momwire_api/reflexion-no-uniforme-resultados.json",
-   "model": "fixtures/momwire_api/reflexion-no-uniforme-entrada.json",
+   "input": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-bs2-resultados.json.gz",
+   "model": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-entrada.json",
    "golden": true
   },
   {
-   "id": "api-pec-sin-patron",
+   "id": "api-F_vertical-razor2p",
    "engine": "momwire-api-3",
-   "input": "fixtures/momwire_api/pec-sin-patron-resultados.json",
-   "model": "fixtures/momwire_api/pec-sin-patron-entrada.json",
+   "input": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-razor2p-resultados.json.gz",
+   "model": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-entrada.json",
    "golden": true
   },
   {
-   "id": "api-sommerfeld-ref-7.1-z0-50",
+   "id": "api-F_vertical-ref-13.4-z0-75",
    "engine": "momwire-api-3",
-   "input": "fixtures/momwire_api/sommerfeld-barrido-resultados.json",
-   "model": "fixtures/momwire_api/sommerfeld-barrido-entrada.json",
-   "reference": 7.1,
-   "z0": 50
+   "input": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-bs2-resultados.json.gz",
+   "model": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-entrada.json",
+   "reference": 13.4,
+   "z0": 75
   },
   {
-   "id": "api-libre-meta-ejecutor",
+   "id": "api-F_vertical-meta-ejecutor",
    "engine": "momwire-api-3",
-   "input": "fixtures/momwire_api/libre-1f-resultados.json",
-   "model": "fixtures/momwire_api/libre-1f-entrada.json",
-   "meta": "fixtures/synthetic/meta_ejemplo.json",
-   "golden": true
+   "input": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-razor2p-resultados.json.gz",
+   "model": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-entrada.json",
+   "meta": "fixtures/synthetic/meta_ejemplo.json"
+  },
+  {
+   "id": "api-mapeo-libre",
+   "engine": "momwire-api-3",
+   "input": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-bs2-resultados.json.gz",
+   "model": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-entrada.json",
+   "mutar": {
+    "modelo": [
+     {
+      "ruta": [
+       "ground"
+      ],
+      "borrar": true
+     }
+    ],
+    "resultados": [
+     {
+      "ruta": [
+       "ground"
+      ],
+      "valor": "free"
+     }
+    ]
+   }
+  },
+  {
+   "id": "api-mapeo-pec",
+   "engine": "momwire-api-3",
+   "input": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-bs2-resultados.json.gz",
+   "model": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-entrada.json",
+   "mutar": {
+    "modelo": [
+     {
+      "ruta": [
+       "ground"
+      ],
+      "valor": {
+       "kind": "pec"
+      }
+     }
+    ],
+    "resultados": [
+     {
+      "ruta": [
+       "ground"
+      ],
+      "valor": "pec"
+     }
+    ]
+   }
+  },
+  {
+   "id": "api-mapeo-reflexion-sigma-pequeno",
+   "engine": "momwire-api-3",
+   "input": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-bs2-resultados.json.gz",
+   "model": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-entrada.json",
+   "mutar": {
+    "modelo": [
+     {
+      "ruta": [
+       "ground"
+      ],
+      "valor": {
+       "kind": "reflection",
+       "eps_r": 4,
+       "sigma": 1e-05
+      }
+     }
+    ],
+    "resultados": [
+     {
+      "ruta": [
+       "ground"
+      ],
+      "valor": "reflection"
+     }
+    ]
+   }
+  },
+  {
+   "id": "api-mapeo-sin-patron",
+   "engine": "momwire-api-3",
+   "input": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-bs2-resultados.json.gz",
+   "model": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-entrada.json",
+   "mutar": {
+    "modelo": [],
+    "resultados": [
+     {
+      "ruta": [
+       "results",
+       "*",
+       "gain_dbi"
+      ],
+      "borrar": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "api-mapeo-frecuencias-no-uniformes",
+   "engine": "momwire-api-3",
+   "input": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-bs2-resultados.json.gz",
+   "model": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-entrada.json",
+   "mutar": {
+    "modelo": [
+     {
+      "ruta": [
+       "frequencies_mhz",
+       1
+      ],
+      "valor": 13.06
+     }
+    ],
+    "resultados": [
+     {
+      "ruta": [
+       "results",
+       1,
+       "frequency_mhz"
+      ],
+      "valor": 13.06
+     }
+    ]
+   }
+  },
+  {
+   "id": "api-mapeo-conductividad-igual-por-hilo",
+   "engine": "momwire-api-3",
+   "input": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-bs2-resultados.json.gz",
+   "model": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-entrada.json",
+   "mutar": {
+    "modelo": [
+     {
+      "ruta": [
+       "wire_conductivity"
+      ],
+      "valor": [
+       58000000,
+       58000000,
+       58000000,
+       58000000,
+       58000000,
+       58000000
+      ]
+     }
+    ],
+    "resultados": []
+   }
   },
   {
    "id": "api-error-esquema",
    "engine": "momwire-api-3",
-   "input": "fixtures/momwire_api/error-esquema-resultados.json",
-   "model": "fixtures/momwire_api/libre-1f-entrada.json",
-   "expectError": "deben ser un JSON momwire-api-3"
+   "input": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-bs2-resultados.json.gz",
+   "model": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-entrada.json",
+   "expectError": "deben ser un JSON momwire-api-3",
+   "mutar": {
+    "modelo": [],
+    "resultados": [
+     {
+      "ruta": [
+       "schema"
+      ],
+      "valor": "momwire-api-2"
+     }
+    ]
+   }
   },
   {
    "id": "api-error-suelo",
    "engine": "momwire-api-3",
-   "input": "fixtures/momwire_api/error-suelo-resultados.json",
-   "model": "fixtures/momwire_api/sommerfeld-barrido-entrada.json",
-   "expectError": "no coincide con el de los resultados"
+   "input": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-bs2-resultados.json.gz",
+   "model": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-entrada.json",
+   "expectError": "no coincide con el de los resultados",
+   "mutar": {
+    "modelo": [],
+    "resultados": [
+     {
+      "ruta": [
+       "ground"
+      ],
+      "valor": "pec"
+     }
+    ]
+   }
   },
   {
    "id": "api-error-frecuencias",
    "engine": "momwire-api-3",
-   "input": "fixtures/momwire_api/error-frecuencias-resultados.json",
-   "model": "fixtures/momwire_api/libre-1f-entrada.json",
-   "expectError": "frecuencias de la entrada y de los resultados"
+   "input": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-bs2-resultados.json.gz",
+   "model": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-entrada.json",
+   "expectError": "frecuencias de la entrada y de los resultados",
+   "mutar": {
+    "modelo": [],
+    "resultados": [
+     {
+      "ruta": [
+       "results",
+       0,
+       "frequency_mhz"
+      ],
+      "valor": 13.01
+     }
+    ]
+   }
   },
   {
    "id": "api-error-patron-parcial",
    "engine": "momwire-api-3",
-   "input": "fixtures/momwire_api/error-patron-parcial-resultados.json",
-   "model": "fixtures/momwire_api/sommerfeld-barrido-entrada.json",
-   "expectError": "Solo algunas frecuencias traen patr"
+   "input": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-bs2-resultados.json.gz",
+   "model": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-entrada.json",
+   "expectError": "Solo algunas frecuencias traen patr",
+   "mutar": {
+    "modelo": [],
+    "resultados": [
+     {
+      "ruta": [
+       "results",
+       1,
+       "gain_dbi"
+      ],
+      "borrar": true
+     }
+    ]
+   }
   },
   {
    "id": "api-error-ganancia-no-numerica",
    "engine": "momwire-api-3",
-   "input": "fixtures/momwire_api/error-ganancia-no-numerica-resultados.json",
-   "model": "fixtures/momwire_api/libre-1f-entrada.json",
-   "expectError": "Ganancia no num"
+   "input": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-bs2-resultados.json.gz",
+   "model": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-entrada.json",
+   "expectError": "Ganancia no num",
+   "mutar": {
+    "modelo": [],
+    "resultados": [
+     {
+      "ruta": [
+       "results",
+       0,
+       "gain_dbi",
+       0,
+       0
+      ],
+      "valor": "x"
+     }
+    ]
+   }
   },
   {
    "id": "api-error-malla",
    "engine": "momwire-api-3",
-   "input": "fixtures/momwire_api/error-malla-resultados.json",
-   "model": "fixtures/momwire_api/libre-1f-entrada.json",
-   "expectError": "no coincide con la malla"
+   "input": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-bs2-resultados.json.gz",
+   "model": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-entrada.json",
+   "expectError": "no coincide con la malla",
+   "mutar": {
+    "modelo": [],
+    "resultados": [
+     {
+      "ruta": [
+       "results",
+       0,
+       "gain_dbi",
+       0
+      ],
+      "borrar": true
+     }
+    ]
+   }
   },
   {
    "id": "api-error-sin-epsr",
    "engine": "momwire-api-3",
-   "input": "fixtures/momwire_api/reflexion-no-uniforme-resultados.json",
-   "model": "fixtures/momwire_api/error-sin-epsr-entrada.json",
-   "expectError": "ground.eps_r"
+   "input": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-bs2-resultados.json.gz",
+   "model": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-entrada.json",
+   "expectError": "ground.eps_r",
+   "mutar": {
+    "modelo": [
+     {
+      "ruta": [
+       "ground",
+       "eps_r"
+      ],
+      "borrar": true
+     }
+    ],
+    "resultados": []
+   }
   },
   {
    "id": "api-error-theta-entrada",
    "engine": "momwire-api-3",
-   "input": "fixtures/momwire_api/libre-1f-resultados.json",
-   "model": "fixtures/momwire_api/error-theta-entrada-entrada.json",
-   "expectError": "theta_deg de la entrada"
+   "input": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-bs2-resultados.json.gz",
+   "model": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-entrada.json",
+   "expectError": "theta_deg de la entrada",
+   "mutar": {
+    "modelo": [
+     {
+      "ruta": [
+       "theta_deg",
+       1
+      ],
+      "valor": 7
+     }
+    ],
+    "resultados": []
+   }
+  },
+  {
+   "id": "api-error-conductividad-lista-corta",
+   "engine": "momwire-api-3",
+   "input": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-bs2-resultados.json.gz",
+   "model": "fixtures/momwire_api/F_vertical_20m_radiales_5cm-entrada.json",
+   "expectError": "un valor por hilo",
+   "mutar": {
+    "modelo": [
+     {
+      "ruta": [
+       "wire_conductivity"
+      ],
+      "valor": [
+       1,
+       2
+      ]
+     }
+    ],
+    "resultados": []
+   }
   }
  ]
 }

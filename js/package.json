@@ -1,6 +1,6 @@
 {
   "name": "antenna-json-converter",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Conversión de listados electromagnéticos al JSON de NEC2CG (navegador y Node, sin dependencias).",
   "type": "module",
   "private": true,
