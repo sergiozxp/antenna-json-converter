@@ -104,6 +104,106 @@
    "input": "fixtures/razor2p/dipolo_20m.out",
    "deck": "fixtures/synthetic/deck_tarjetas.nec",
    "golden": true
+  },
+  {
+   "id": "api-libre-1f",
+   "engine": "momwire-api-3",
+   "input": "fixtures/momwire_api/libre-1f-resultados.json",
+   "model": "fixtures/momwire_api/libre-1f-entrada.json",
+   "golden": true
+  },
+  {
+   "id": "api-sommerfeld-barrido",
+   "engine": "momwire-api-3",
+   "input": "fixtures/momwire_api/sommerfeld-barrido-resultados.json",
+   "model": "fixtures/momwire_api/sommerfeld-barrido-entrada.json",
+   "golden": true
+  },
+  {
+   "id": "api-reflexion-no-uniforme",
+   "engine": "momwire-api-3",
+   "input": "fixtures/momwire_api/reflexion-no-uniforme-resultados.json",
+   "model": "fixtures/momwire_api/reflexion-no-uniforme-entrada.json",
+   "golden": true
+  },
+  {
+   "id": "api-pec-sin-patron",
+   "engine": "momwire-api-3",
+   "input": "fixtures/momwire_api/pec-sin-patron-resultados.json",
+   "model": "fixtures/momwire_api/pec-sin-patron-entrada.json",
+   "golden": true
+  },
+  {
+   "id": "api-sommerfeld-ref-7.1-z0-50",
+   "engine": "momwire-api-3",
+   "input": "fixtures/momwire_api/sommerfeld-barrido-resultados.json",
+   "model": "fixtures/momwire_api/sommerfeld-barrido-entrada.json",
+   "reference": 7.1,
+   "z0": 50
+  },
+  {
+   "id": "api-libre-meta-ejecutor",
+   "engine": "momwire-api-3",
+   "input": "fixtures/momwire_api/libre-1f-resultados.json",
+   "model": "fixtures/momwire_api/libre-1f-entrada.json",
+   "meta": "fixtures/synthetic/meta_ejemplo.json",
+   "golden": true
+  },
+  {
+   "id": "api-error-esquema",
+   "engine": "momwire-api-3",
+   "input": "fixtures/momwire_api/error-esquema-resultados.json",
+   "model": "fixtures/momwire_api/libre-1f-entrada.json",
+   "expectError": "deben ser un JSON momwire-api-3"
+  },
+  {
+   "id": "api-error-suelo",
+   "engine": "momwire-api-3",
+   "input": "fixtures/momwire_api/error-suelo-resultados.json",
+   "model": "fixtures/momwire_api/sommerfeld-barrido-entrada.json",
+   "expectError": "no coincide con el de los resultados"
+  },
+  {
+   "id": "api-error-frecuencias",
+   "engine": "momwire-api-3",
+   "input": "fixtures/momwire_api/error-frecuencias-resultados.json",
+   "model": "fixtures/momwire_api/libre-1f-entrada.json",
+   "expectError": "frecuencias de la entrada y de los resultados"
+  },
+  {
+   "id": "api-error-patron-parcial",
+   "engine": "momwire-api-3",
+   "input": "fixtures/momwire_api/error-patron-parcial-resultados.json",
+   "model": "fixtures/momwire_api/sommerfeld-barrido-entrada.json",
+   "expectError": "Solo algunas frecuencias traen patr"
+  },
+  {
+   "id": "api-error-ganancia-no-numerica",
+   "engine": "momwire-api-3",
+   "input": "fixtures/momwire_api/error-ganancia-no-numerica-resultados.json",
+   "model": "fixtures/momwire_api/libre-1f-entrada.json",
+   "expectError": "Ganancia no num"
+  },
+  {
+   "id": "api-error-malla",
+   "engine": "momwire-api-3",
+   "input": "fixtures/momwire_api/error-malla-resultados.json",
+   "model": "fixtures/momwire_api/libre-1f-entrada.json",
+   "expectError": "no coincide con la malla"
+  },
+  {
+   "id": "api-error-sin-epsr",
+   "engine": "momwire-api-3",
+   "input": "fixtures/momwire_api/reflexion-no-uniforme-resultados.json",
+   "model": "fixtures/momwire_api/error-sin-epsr-entrada.json",
+   "expectError": "ground.eps_r"
+  },
+  {
+   "id": "api-error-theta-entrada",
+   "engine": "momwire-api-3",
+   "input": "fixtures/momwire_api/libre-1f-resultados.json",
+   "model": "fixtures/momwire_api/error-theta-entrada-entrada.json",
+   "expectError": "theta_deg de la entrada"
   }
  ]
 }

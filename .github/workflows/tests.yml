@@ -20,7 +20,7 @@ jobs:
       - name: Pruebas Python (incluye equivalencia con JavaScript)
         run: python -m unittest discover -s tests -v
       - name: Pruebas JavaScript
-        run: node --test tests/js/converter.test.mjs tests/js/compat_nec2cg.test.mjs
+        run: node --test tests/js/converter.test.mjs tests/js/compat_nec2cg.test.mjs tests/js/mininec_cards.test.mjs tests/js/momwire_api.test.mjs
       - name: Los golden coinciden con la implementación de referencia
         if: runner.os == 'Linux'
         run: |

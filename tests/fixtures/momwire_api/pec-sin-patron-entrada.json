@@ -1,0 +1,36 @@
+{
+ "wires": [
+  [
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    5
+   ]
+  ]
+ ],
+ "n_per_edge_per_wire": [
+  [
+   20
+  ]
+ ],
+ "wire_radius": 0.001,
+ "ground": {
+  "kind": "pec"
+ },
+ "frequencies_mhz": [
+  10.0
+ ],
+ "theta_deg": [
+  0,
+  90
+ ],
+ "phi_deg": [
+  0,
+  180
+ ]
+}

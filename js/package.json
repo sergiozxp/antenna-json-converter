@@ -1,12 +1,12 @@
 {
   "name": "antenna-json-converter",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Conversión de listados electromagnéticos al JSON de NEC2CG (navegador y Node, sin dependencias).",
   "type": "module",
   "private": true,
   "main": "src/converter.mjs",
   "scripts": {
-    "test": "node --test ../tests/js/converter.test.mjs ../tests/js/compat_nec2cg.test.mjs ../tests/js/mininec_cards.test.mjs"
+    "test": "node --test ../tests/js/converter.test.mjs ../tests/js/compat_nec2cg.test.mjs ../tests/js/mininec_cards.test.mjs ../tests/js/momwire_api.test.mjs"
   },
   "license": "UNLICENSED"
 }
