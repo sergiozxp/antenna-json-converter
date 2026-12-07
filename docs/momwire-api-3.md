@@ -46,6 +46,6 @@ Parámetros de la entrada sin campo propio en el esquema (`insulation_*`, `distr
 
 Las pruebas usan resultados reales de Momwire 0.99.0 (BS2 y Razor2P) de dos antenas, con sus entradas (`tests/fixtures/momwire_api/LEEME.md`). Casos reales observados: la ganancia nula aparece en θ = 0° y 90° de la vertical, y la componente φ de una vertical es nula en casi toda la malla (`horizontalDb` = null).
 
-- `notes` copia los `advisories` del motor tal cual. Momwire repite el mismo aviso largo en cada frecuencia, así que con barridos largos `notes` crece (unos 45 KB con 35 frecuencias y 110 KB con 101).
+- `notes` incluye los `advisories` del motor. Momwire repite el mismo aviso en cada frecuencia; se agrupan por texto, con el rango de frecuencias entre paréntesis.
 - `wire_radius` no tiene campo en el esquema NEC2CG: queda en `sourceText`.
 - No se hace validación científica de los resultados.

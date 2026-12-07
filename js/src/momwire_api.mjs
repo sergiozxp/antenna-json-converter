@@ -236,12 +236,31 @@ export function canonJson(v) {
 
 export const sourceText = (model) => canonJson(model);
 
+// Momwire repite el mismo aviso en cada frecuencia («13 MHz: texto»): se agrupa por texto, en orden de aparición.
+function groupAdvisories(adv) {
+  const order = [];
+  const freqs = new Map();
+  for (const raw of adv) {
+    const a = typeof raw === "string" ? raw : canonJson(raw);
+    const m = /^(\S+) MHz: ([\s\S]*)$/.exec(a);
+    const text = m ? m[2] : a;
+    if (!freqs.has(text)) { freqs.set(text, []); order.push(text); }
+    if (m) freqs.get(text).push(m[1]);
+  }
+  return order.map((text) => {
+    const f = freqs.get(text);
+    if (!f.length) return text;
+    if (f.length === 1) return `${text} (${f[0]} MHz)`;
+    return `${text} (${f.length} frecuencias, de ${f[0]} a ${f[f.length - 1]} MHz)`;
+  });
+}
+
 export function notes(model, result, blocks) {
   const parts = ["Conversión desde momwire-api-3 (entrada y resultados). Ganancia nula (-200 dB) guardada como null; lo que la salida no informa queda nulo."];
   const nulls = blocks.reduce((n, b) => n + b.points.filter((p) => p.gainDb === null).length, 0);
   if (nulls) parts.push(`Puntos con ganancia nula: ${nulls}.`);
   const adv = result.advisories;
-  if (Array.isArray(adv) && adv.length) parts.push("Avisos del motor: " + adv.map((a) => (typeof a === "string" ? a : canonJson(a))).join("; ") + ".");
+  if (Array.isArray(adv) && adv.length) parts.push("Avisos del motor: " + groupAdvisories(adv).join(" | ") + ".");
   const extra = UNMAPPED.filter((k) => present(model[k]));
   if (extra.length) parts.push("Parámetros de la entrada sin campo en el esquema (conservados en sourceText): " + extra.join(", ") + ".");
   return parts.join(" ");
