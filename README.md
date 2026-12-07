@@ -2,7 +2,7 @@
 
 Conversor modular de resultados electromagnéticos al formato JSON de [NEC2CG](https://nec2cg.charlygolf.com/), para CharlyGolf Antenna Runner y otras aplicaciones.
 
-**Versión 0.3.1** (etiquetas `v0.2.0` y `v0.3.0`; 0.3.1 pendiente de etiquetar; el historial está en el [CHANGELOG](CHANGELOG.md)). El contrato observado en tres exportaciones NEC2CG tiene 26 campos principales, `schemaVersion: 1` y `patternSeries.format: nec2c-pattern-series-v2`. El [esquema provisional](schema/nec2cg-v1.json) no sustituye las pruebas de importación en NEC2CG.
+**Versión 0.3.2** (etiquetas `v0.2.0`, `v0.3.0` y `v0.3.1`; 0.3.2 pendiente de etiquetar; el historial está en el [CHANGELOG](CHANGELOG.md)). El contrato observado en tres exportaciones NEC2CG tiene 26 campos principales, `schemaVersion: 1` y `patternSeries.format: nec2c-pattern-series-v2`. El [esquema provisional](schema/nec2cg-v1.json) no sustituye las pruebas de importación en NEC2CG.
 
 El repositorio contiene **una sola especificación de la conversión con dos implementaciones equivalentes**: Python (referencia, `converter.py` y `converters/`) y JavaScript (`js/`, la que usará NEC2CG en el navegador). Una prueba automática exige que ambas den exactamente el mismo JSON. No se duplica el código de conversión en otros repositorios.
 

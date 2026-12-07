@@ -61,6 +61,14 @@ test("ganancia nula real (-200 dB) es null; las componentes nulas de la vertical
   assert.match(d.notes, /Puntos con ganancia nula: 210\./);
 });
 
+test("el aviso que Momwire repite en cada frecuencia se agrupa en notes", () => {
+  const d = caso("api-F_vertical-bs2");
+  assert.equal(d.notes.split("a conductor lies within a few radii of the ground").length, 2);
+  assert.match(d.notes, /\(35 frecuencias, de 13 a 14\.7 MHz\)/);
+  assert.ok(d.notes.length < 5000);
+  assert.ok(caso("api-E_plegado-razor2p").notes.length < 5000);
+});
+
 test("sin gain_dbi el patrón es «no disponible», no ganancia nula", () => {
   const d = caso("api-mapeo-sin-patron");
   assert.equal(d.pattern.status, "unavailable");

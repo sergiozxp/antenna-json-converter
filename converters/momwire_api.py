@@ -12,6 +12,7 @@ ausente en medio de una malla, no numérico o no finito es un error; no se relle
 """
 import json
 import math
+import re
 
 from .deck import deck_cards
 
@@ -273,6 +274,33 @@ def _present(v):
     return v is not None and v is not False and v != []
 
 
+_ADV = re.compile(r"^(\S+) MHz: ([\s\S]*)$")
+
+
+def _group_advisories(adv):
+    """Momwire repite el mismo aviso en cada frecuencia («13 MHz: texto»): se agrupa por texto, en orden de aparición."""
+    order, freqs = [], {}
+    for a in adv:
+        a = a if isinstance(a, str) else canon_json(a)
+        m = _ADV.match(a)
+        text = m.group(2) if m else a
+        if text not in freqs:
+            freqs[text] = []
+            order.append(text)
+        if m:
+            freqs[text].append(m.group(1))
+    out = []
+    for text in order:
+        f = freqs[text]
+        if not f:
+            out.append(text)
+        elif len(f) == 1:
+            out.append("%s (%s MHz)" % (text, f[0]))
+        else:
+            out.append("%s (%d frecuencias, de %s a %s MHz)" % (text, len(f), f[0], f[-1]))
+    return out
+
+
 def notes(model, result, blocks):
     parts = ["Conversión desde momwire-api-3 (entrada y resultados). Ganancia nula (-200 dB) guardada como null; "
              "lo que la salida no informa queda nulo."]
@@ -281,7 +309,7 @@ def notes(model, result, blocks):
         parts.append("Puntos con ganancia nula: %d." % nulls)
     adv = result.get("advisories")
     if isinstance(adv, list) and adv:
-        parts.append("Avisos del motor: " + "; ".join(a if isinstance(a, str) else canon_json(a) for a in adv) + ".")
+        parts.append("Avisos del motor: " + " | ".join(_group_advisories(adv)) + ".")
     extra = [k for k in UNMAPPED if _present(model.get(k))]
     if extra:
         parts.append("Parámetros de la entrada sin campo en el esquema (conservados en sourceText): " + ", ".join(extra) + ".")

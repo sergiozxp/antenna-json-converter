@@ -7,7 +7,7 @@ from pathlib import Path
 from converters import nec, mininec, momwire_api
 from converters.deck import deck_cards, mininec_deck_cards
 
-VERSION="0.3.1"  # debe coincidir con js/package.json y js/src/version.mjs (lo comprueba una prueba)
+VERSION="0.3.2"  # debe coincidir con js/package.json y js/src/version.mjs (lo comprueba una prueba)
 API_ENGINE="momwire-api-3"
 
 # clave -> (nombre en el JSON, analizador, formato nativo, lector de versión)

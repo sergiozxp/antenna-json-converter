@@ -1,5 +1,8 @@
 # Cambios
 
+## 0.3.2
+- `momwire-api-3`: los `advisories` del motor se agrupan en `notes`. Momwire repite el mismo aviso largo en cada frecuencia («13 MHz: texto»); ahora cada texto distinto aparece una vez, con el rango de frecuencias donde se emitió («… (35 frecuencias, de 13 a 14.7 MHz)»). `notes` baja de unos 45–110 KB a unos pocos KB. No se pierde ningún texto.
+
 ## 0.3.1
 - Corregido: el adaptador `momwire-api-3` rechazaba `wire_conductivity` como lista por hilo (la API directa de Momwire la admite). Ahora un valor para todos los hilos da `LD 5 0 0 0 σ`; una lista con valores iguales da lo mismo; una lista con valores distintos da una tarjeta `LD 5 <hilo> 0 0 σ` por hilo (hilo numerado desde 1) y `wireLoss.sigmaSPerM = null` con la fuente indicada. Una lista de otra longitud que `wires` es error.
 - Los fixtures sintéticos de `momwire-api-3` se reemplazaron por resultados reales de Momwire 0.99.0 (BS2 y Razor2P, dos antenas) con sus entradas; ver `tests/fixtures/momwire_api/LEEME.md`. Los casos de mapeo y error derivan de ellos.
